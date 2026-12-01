@@ -4,8 +4,9 @@ The front end switched to this design on 26 November 2026. A local copy of the p
 
 ## Layout
 - One page (`index.html`) with hash routes. Styles and screen scripts are in `app/`; campus data stays at the root.
-- Five tabs: Home, Map, My day, Profs, Events. Groups sits beside Events. Campus info, Class rep and Club admin are reached from Home.
-- The map is a schematic drawn from `campusData.js`. Building shapes and heights are illustrative.
+- Five tabs: Home, Map, My day, Profs, Events. Groups sits beside Events. Campus info is reached from Home. Class rep and Club admin are hidden behind `STAFF_TOOLS` in `app/app.js` until there is sign-in.
+- The map is drawn from `campusData.js`, generated from `campus/campus.geojson` by `tools/build-campus.js`. Building heights are illustrative, and the current sample drawing is not surveyed.
+- When pins would overlap, the less important one is hidden until the map is zoomed in.
 
 ## Look
 - Neutral surfaces and one blue (`#2457d6` light, `#8fadff` dark). Tokens are at the top of `app/app.css`; the dark values appear twice.

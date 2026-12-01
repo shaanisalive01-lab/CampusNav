@@ -101,11 +101,12 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .search input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; outline: 0; }
 .search input::placeholder { color: var(--ink-2); }
 .search:focus-within { outline: 3px solid var(--blue); }
-.results { width: 100%; margin: 0; padding: 6px; list-style: none; background: var(--panel); border-radius: 22px; box-shadow: var(--lift); }
+.results { width: 100%; max-height: min(60vh, 460px); overflow-y: auto; margin: 0; padding: 6px; list-style: none; background: var(--panel); border-radius: 22px; box-shadow: var(--lift); }
 .results a { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 12px; border-radius: 16px; font-weight: 500; }
 .results a:active { background: var(--panel-2); }
 .results svg { width: 21px; height: 21px; }
 .results .none { padding: 14px 12px; color: var(--ink-2); }
+.results .heading { padding: 10px 12px 2px; font-size: 12px; font-weight: 600; color: var(--ink-2); }
 
 /* ---------- theme switch ---------- */
 

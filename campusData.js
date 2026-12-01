@@ -1,639 +1,895 @@
-/*
-    =========================================
-    CAMPUSNAV
-    CAMPUS DATA + NAVIGATION GRAPH
-    =========================================
-
-    Prototype campus data.
-
-    IMPORTANT:
-    Location IDs are shared across:
-    - Map
-    - Timetable
-    - Events
-    - Groups
-    - Search
-    - Navigation
-
-    The routing graph contains both:
-    1. Real destinations
-    2. Road/corridor nodes
-
-    This makes the calculated route follow the
-    visible campus paths instead of drawing
-    random diagonal shortcuts.
-*/
-
-
-/* =========================================
-   CAMPUS LOCATIONS
-========================================= */
+// Made by tools/build-campus.js from campus/campus.geojson. Edit that file, not this one.
 
 const campusLocations = {
-
-
-    /* -----------------------------------------
-       MAIN ENTRANCE
-    ----------------------------------------- */
-
-    "main-gate": {
-        id: "main-gate",
-        name: "Main Gate",
-        building: "Campus Entrance",
-        type: "entrance",
-        floor: 0,
-        description: "Main campus entrance"
-    },
-
-
-    /* -----------------------------------------
-       BLOCK A
-    ----------------------------------------- */
-
-    "block-a": {
-        id: "block-a",
-        name: "Block A",
-        building: "Block A",
-        type: "building",
-        floor: 0,
-        description: "Main academic block"
-    },
-
-
-    "stairs-a": {
-        id: "stairs-a",
-        name: "Block A Stairs",
-        building: "Block A",
-        type: "stairs",
-        floor: 0,
-        description: "Main staircase connecting Block A floors"
-    },
-
-
-    "first-floor": {
-        id: "first-floor",
-        name: "Block A First Floor",
-        building: "Block A",
-        type: "floor",
-        floor: 1,
-        description: "First floor of Block A"
-    },
-
-
-    /* -----------------------------------------
-       CLASSROOMS
-    ----------------------------------------- */
-
-    "a105": {
-        id: "a105",
-        name: "Room 105",
-        aliases: ["Physics Lab"],
-        building: "Block A",
-        type: "classroom",
-        floor: 0,
-        description: "Ground floor classroom"
-    },
-
-
-    "a201": {
-        id: "a201",
-        name: "Room 201",
-        building: "Block A",
-        type: "classroom",
-        floor: 1,
-        description: "First floor classroom"
-    },
-
-
-    "a204": {
-        id: "a204",
-        name: "Room 204",
-        building: "Block A",
-        type: "classroom",
-        floor: 1,
-        description: "First floor classroom"
-    },
-
-
-    /* -----------------------------------------
-       SCIENCE BLOCK (sample placement: the real
-       floor plan is still to come)
-    ----------------------------------------- */
-
-    "science-block": {
-        id: "science-block",
-        name: "Science Block",
-        building: "Science Block",
-        type: "building",
-        floor: 0,
-        description: "Science Block entrance"
-    },
-
-
-    "science-stairs": {
-        id: "science-stairs",
-        name: "Science Block Stairs",
-        building: "Science Block",
-        type: "stairs",
-        floor: 0,
-        description: "Staircase connecting the Science Block floors"
-    },
-
-
-    "science-ground": {
-        id: "science-ground",
-        name: "Science Block Ground Floor",
-        aliases: ["B011", "B012"],
-        building: "Science Block",
-        type: "floor",
-        floor: 0,
-        description: "Ground floor of the Science Block"
-    },
-
-
-    "science-first": {
-        id: "science-first",
-        name: "Science Block First Floor",
-        aliases: ["B212"],
-        building: "Science Block",
-        type: "floor",
-        floor: 1,
-        description: "First floor of the Science Block"
-    },
-
-
-    /* -----------------------------------------
-       FACILITIES
-    ----------------------------------------- */
-
-    "library": {
-        id: "library",
-        name: "Library",
-        building: "Library",
-        type: "facility",
-        floor: 0,
-        description: "Campus library"
-    },
-
-
-    "cafeteria": {
-        id: "cafeteria",
-        name: "Cafeteria",
-        building: "Cafeteria",
-        type: "facility",
-        floor: 0,
-        description: "Campus cafeteria"
-    }
-
+ "main-gate": {
+  "id": "main-gate",
+  "name": "Main Gate",
+  "category": "gate",
+  "floor": 0,
+  "short": "Main Gate",
+  "icon": "gate",
+  "aliases": [],
+  "words": [],
+  "about": "Campus entrance",
+  "sample": false
+ },
+ "block-a": {
+  "id": "block-a",
+  "name": "Block A",
+  "category": "academic",
+  "floor": 0,
+  "short": "Block A",
+  "icon": "building",
+  "aliases": [],
+  "words": [],
+  "about": "Main academic block and classrooms",
+  "sample": false
+ },
+ "stairs-a": {
+  "id": "stairs-a",
+  "name": "Block A Stairs",
+  "category": "stairs",
+  "floor": 0,
+  "short": "Stairs",
+  "icon": "stairs",
+  "aliases": [],
+  "words": [],
+  "about": "",
+  "sample": false
+ },
+ "a105": {
+  "id": "a105",
+  "name": "Room 105",
+  "category": "room",
+  "floor": 0,
+  "short": "A105",
+  "icon": "flask",
+  "aliases": [
+   "Physics Lab"
+  ],
+  "words": [
+   "lab"
+  ],
+  "about": "Physics Lab, Block A",
+  "sample": false
+ },
+ "a201": {
+  "id": "a201",
+  "name": "Room 201",
+  "category": "room",
+  "floor": 1,
+  "short": "A201",
+  "icon": "door",
+  "aliases": [],
+  "words": [],
+  "about": "",
+  "sample": false
+ },
+ "a204": {
+  "id": "a204",
+  "name": "Room 204",
+  "category": "room",
+  "floor": 1,
+  "short": "A204",
+  "icon": "door",
+  "aliases": [],
+  "words": [],
+  "about": "",
+  "sample": false
+ },
+ "library": {
+  "id": "library",
+  "name": "Library",
+  "category": "facility",
+  "floor": 0,
+  "short": "Library",
+  "icon": "book",
+  "aliases": [],
+  "words": [
+   "books"
+  ],
+  "about": "Quiet study space, books and academic resources",
+  "sample": false
+ },
+ "cafeteria": {
+  "id": "cafeteria",
+  "name": "Cafeteria",
+  "category": "facility",
+  "floor": 0,
+  "short": "Cafeteria",
+  "icon": "cup",
+  "aliases": [],
+  "words": [
+   "food",
+   "canteen",
+   "coffee"
+  ],
+  "about": "Food, breaks and a place to meet friends",
+  "sample": false
+ },
+ "science-block": {
+  "id": "science-block",
+  "name": "Science Block",
+  "category": "academic",
+  "floor": 0,
+  "short": "Sci Block",
+  "icon": "building",
+  "aliases": [],
+  "words": [],
+  "about": "",
+  "sample": true
+ },
+ "science-ground": {
+  "id": "science-ground",
+  "name": "Science Block Ground Floor",
+  "category": "room",
+  "floor": 0,
+  "short": "Sci Ground",
+  "icon": "door",
+  "aliases": [
+   "B011",
+   "B012"
+  ],
+  "words": [],
+  "about": "",
+  "sample": true
+ },
+ "science-first": {
+  "id": "science-first",
+  "name": "Science Block First Floor",
+  "category": "room",
+  "floor": 1,
+  "short": "Sci Floor 1",
+  "icon": "door",
+  "aliases": [
+   "B212"
+  ],
+  "words": [],
+  "about": "",
+  "sample": true
+ },
+ "boys-hostel": {
+  "id": "boys-hostel",
+  "name": "Boys Hostel",
+  "category": "hostel",
+  "floor": 0,
+  "short": "Boys Hostel",
+  "icon": "bed",
+  "aliases": [],
+  "words": [],
+  "about": "",
+  "sample": true
+ },
+ "girls-hostel": {
+  "id": "girls-hostel",
+  "name": "Girls Hostel",
+  "category": "hostel",
+  "floor": 0,
+  "short": "Girls Hostel",
+  "icon": "bed",
+  "aliases": [],
+  "words": [],
+  "about": "",
+  "sample": true
+ },
+ "college-ground": {
+  "id": "college-ground",
+  "name": "College Ground",
+  "category": "sports",
+  "floor": 0,
+  "short": "Ground",
+  "icon": "ball",
+  "aliases": [],
+  "words": [],
+  "about": "",
+  "sample": true
+ },
+ "sports-room": {
+  "id": "sports-room",
+  "name": "Sports Room",
+  "category": "sports",
+  "floor": 0,
+  "short": "Sports Room",
+  "icon": "ball",
+  "aliases": [],
+  "words": [],
+  "about": "",
+  "sample": true
+ },
+ "parking-two-wheeler": {
+  "id": "parking-two-wheeler",
+  "name": "Two-wheeler Parking",
+  "category": "parking",
+  "floor": 0,
+  "short": "Bike Parking",
+  "icon": "parking",
+  "aliases": [],
+  "words": [
+   "bike",
+   "scooter"
+  ],
+  "about": "",
+  "sample": true
+ },
+ "parking-car": {
+  "id": "parking-car",
+  "name": "Car Parking",
+  "category": "parking",
+  "floor": 0,
+  "short": "Car Parking",
+  "icon": "parking",
+  "aliases": [],
+  "words": [
+   "car"
+  ],
+  "about": "",
+  "sample": true
+ }
 };
-
-
-/* =========================================
-   ROUTING GRAPH
-=========================================
-
-   These nodes correspond to actual visible
-   roads, paths, corridors and intersections.
-
-   So the route renderer follows the graph.
-
-========================================= */
-
 const campusGraph = {
-
-
-    /* =========================================
-       MAIN CAMPUS ROAD
-    ========================================= */
-
-    "main-gate": {
-
-        "main-road-bottom": 55
-
-    },
-
-
-    "main-road-bottom": {
-
-        "main-gate": 55,
-        "block-a": 55,
-        "left-road-junction": 75,
-        "right-road-junction": 75
-
-    },
-
-
-    /* =========================================
-       BLOCK A
-    ========================================= */
-
-    "block-a": {
-
-        "main-road-bottom": 55,
-        "stairs-a": 30,
-        "block-a-left-entry": 35,
-        "block-a-right-entry": 35
-
-    },
-
-
-    /* =========================================
-       ROOM 105
-    ========================================= */
-
-    "block-a-left-entry": {
-
-        "block-a": 35,
-        "a105": 35
-
-    },
-
-
-    "a105": {
-
-        "block-a-left-entry": 35
-
-    },
-
-
-    /* =========================================
-       STAIRS
-    ========================================= */
-
-    "stairs-a": {
-
-        "block-a": 30,
-        "first-floor-stairs": 15
-
-    },
-
-
-    /* =========================================
-       FIRST FLOOR
-    ========================================= */
-
-    "first-floor-stairs": {
-
-        "stairs-a": 15,
-        "first-floor-corridor": 25
-
-    },
-
-
-    "first-floor-corridor": {
-
-        "first-floor-stairs": 25,
-        "first-floor-left-corridor": 35,
-        "first-floor-right-corridor": 35
-
-    },
-
-
-    /* =========================================
-       ROOM 201
-    ========================================= */
-
-    "first-floor-left-corridor": {
-
-        "first-floor-corridor": 35,
-        "a201": 30
-
-    },
-
-
-    "a201": {
-
-        "first-floor-left-corridor": 30
-
-    },
-
-
-    /* =========================================
-       ROOM 204
-    ========================================= */
-
-    "first-floor-right-corridor": {
-
-        "first-floor-corridor": 35,
-        "a204": 30
-
-    },
-
-
-    "a204": {
-
-        "first-floor-right-corridor": 30
-
-    },
-
-
-    /* =========================================
-       SCIENCE BLOCK (sample distances)
-    ========================================= */
-
-    "science-block": {
-
-        "right-road-junction": 110,
-        "science-ground": 30,
-        "science-stairs": 30
-
-    },
-
-
-    "science-ground": {
-
-        "science-block": 30
-
-    },
-
-
-    "science-stairs": {
-
-        "science-block": 30,
-        "science-first-stairs": 15
-
-    },
-
-
-    "science-first-stairs": {
-
-        "science-stairs": 15,
-        "science-first": 35
-
-    },
-
-
-    "science-first": {
-
-        "science-first-stairs": 35
-
-    },
-
-
-    /* =========================================
-       LEFT CAMPUS ROAD → LIBRARY
-    ========================================= */
-
-    "left-road-junction": {
-
-        "main-road-bottom": 75,
-        "left-road-mid": 70
-
-    },
-
-
-    "left-road-mid": {
-
-        "left-road-junction": 70,
-        "library-entrance": 60
-
-    },
-
-
-    "library-entrance": {
-
-        "left-road-mid": 60,
-        "library": 25
-
-    },
-
-
-    "library": {
-
-        "library-entrance": 25,
-        "cafeteria": 80
-
-    },
-
-
-    /* =========================================
-       RIGHT CAMPUS ROAD → CAFETERIA
-    ========================================= */
-
-    "right-road-junction": {
-
-        "main-road-bottom": 75,
-        "right-road-mid": 70,
-        "science-block": 110
-
-    },
-
-
-    "right-road-mid": {
-
-        "right-road-junction": 70,
-        "cafeteria-entrance": 60
-
-    },
-
-
-    "cafeteria-entrance": {
-
-        "right-road-mid": 60,
-        "cafeteria": 25
-
-    },
-
-
-    "cafeteria": {
-
-        "cafeteria-entrance": 25,
-        "library": 80
-
-    }
-
+ "main-gate": {
+  "p18": 55,
+  "parking-two-wheeler": 116.1,
+  "parking-car": 116.1
+ },
+ "p18": {
+  "main-gate": 55,
+  "block-a": 55,
+  "p19": 75,
+  "p20": 75
+ },
+ "block-a": {
+  "p18": 55,
+  "stairs-a": 30,
+  "p21": 35,
+  "p22": 35
+ },
+ "p19": {
+  "p18": 75,
+  "p29": 70,
+  "p35": 120.4
+ },
+ "p20": {
+  "p18": 75,
+  "science-block": 110,
+  "p31": 70
+ },
+ "stairs-a": {
+  "block-a": 30,
+  "p23": 15
+ },
+ "p21": {
+  "block-a": 35,
+  "a105": 35
+ },
+ "p22": {
+  "block-a": 35
+ },
+ "a105": {
+  "p21": 35
+ },
+ "p23": {
+  "stairs-a": 15,
+  "p24": 25
+ },
+ "p24": {
+  "p23": 25,
+  "p25": 35,
+  "p26": 35
+ },
+ "p25": {
+  "p24": 35,
+  "a201": 30
+ },
+ "p26": {
+  "p24": 35,
+  "a204": 30
+ },
+ "a201": {
+  "p25": 30
+ },
+ "a204": {
+  "p26": 30
+ },
+ "science-block": {
+  "p20": 110,
+  "science-ground": 30,
+  "p27": 30
+ },
+ "science-ground": {
+  "science-block": 30
+ },
+ "p27": {
+  "science-block": 30,
+  "p28": 15
+ },
+ "p28": {
+  "p27": 15,
+  "science-first": 35
+ },
+ "science-first": {
+  "p28": 35
+ },
+ "p29": {
+  "p19": 70,
+  "p30": 60
+ },
+ "p30": {
+  "p29": 60,
+  "library": 25
+ },
+ "library": {
+  "p30": 25,
+  "p33": 81.3
+ },
+ "p31": {
+  "p20": 70,
+  "p32": 60
+ },
+ "p32": {
+  "p31": 60,
+  "cafeteria": 25
+ },
+ "cafeteria": {
+  "p32": 25,
+  "p34": 87.3
+ },
+ "p33": {
+  "library": 81.3,
+  "boys-hostel": 77.5
+ },
+ "boys-hostel": {
+  "p33": 77.5
+ },
+ "p34": {
+  "cafeteria": 87.3,
+  "girls-hostel": 71.2
+ },
+ "girls-hostel": {
+  "p34": 71.2
+ },
+ "p35": {
+  "p19": 120.4,
+  "college-ground": 91.7,
+  "sports-room": 90
+ },
+ "college-ground": {
+  "p35": 91.7
+ },
+ "sports-room": {
+  "p35": 90
+ },
+ "parking-two-wheeler": {
+  "main-gate": 116.1
+ },
+ "parking-car": {
+  "main-gate": 116.1
+ }
 };
-
-
-/* =========================================
-   VISUAL MAP COORDINATES
-=========================================
-
-   These coordinates now correspond to the
-   routing graph.
-
-========================================= */
-
 const mapCoordinates = {
-
-
-    /* -----------------------------------------
-       MAIN ROAD
-    ----------------------------------------- */
-
-    "main-gate": {
-        x: 400,
-        y: 465
-    },
-
-
-    "main-road-bottom": {
-        x: 400,
-        y: 410
-    },
-
-
-    /* -----------------------------------------
-       BLOCK A
-    ----------------------------------------- */
-
-    "block-a": {
-        x: 400,
-        y: 350
-    },
-
-
-    "block-a-left-entry": {
-        x: 315,
-        y: 350
-    },
-
-
-    "block-a-right-entry": {
-        x: 485,
-        y: 350
-    },
-
-
-    "stairs-a": {
-        x: 400,
-        y: 300
-    },
-
-
-    "first-floor-stairs": {
-        x: 400,
-        y: 250
-    },
-
-
-    "first-floor-corridor": {
-        x: 400,
-        y: 220
-    },
-
-
-    "first-floor-left-corridor": {
-        x: 340,
-        y: 220
-    },
-
-
-    "first-floor-right-corridor": {
-        x: 460,
-        y: 220
-    },
-
-
-    /* -----------------------------------------
-       ROOMS
-    ----------------------------------------- */
-
-    "a105": {
-        x: 260,
-        y: 350
-    },
-
-
-    "a201": {
-        x: 340,
-        y: 260
-    },
-
-
-    "a204": {
-        x: 460,
-        y: 260
-    },
-
-
-    /* -----------------------------------------
-       SCIENCE BLOCK
-    ----------------------------------------- */
-
-    "science-block": {
-        x: 655,
-        y: 485
-    },
-
-
-    "science-ground": {
-        x: 595,
-        y: 485
-    },
-
-
-    "science-stairs": {
-        x: 715,
-        y: 485
-    },
-
-
-    "science-first-stairs": {
-        x: 715,
-        y: 440
-    },
-
-
-    "science-first": {
-        x: 650,
-        y: 440
-    },
-
-
-    /* -----------------------------------------
-       LEFT ROAD
-    ----------------------------------------- */
-
-    "left-road-junction": {
-        x: 225,
-        y: 410
-    },
-
-
-    "left-road-mid": {
-        x: 150,
-        y: 340
-    },
-
-
-    "library-entrance": {
-        x: 130,
-        y: 290
-    },
-
-
-    "library": {
-        x: 130,
-        y: 250
-    },
-
-
-    /* -----------------------------------------
-       RIGHT ROAD
-    ----------------------------------------- */
-
-    "right-road-junction": {
-        x: 575,
-        y: 410
-    },
-
-
-    "right-road-mid": {
-        x: 650,
-        y: 340
-    },
-
-
-    "cafeteria-entrance": {
-        x: 670,
-        y: 290
-    },
-
-
-    "cafeteria": {
-        x: 670,
-        y: 250
-    }
-
+ "main-gate": {
+  "x": 535,
+  "y": 445.5,
+  "level": 0
+ },
+ "block-a": {
+  "x": 535,
+  "y": 273,
+  "level": 0
+ },
+ "stairs-a": {
+  "x": 535,
+  "y": 198,
+  "level": 0
+ },
+ "a105": {
+  "x": 395,
+  "y": 273,
+  "level": 0
+ },
+ "a201": {
+  "x": 475,
+  "y": 138,
+  "level": 1
+ },
+ "a204": {
+  "x": 595,
+  "y": 138,
+  "level": 1
+ },
+ "library": {
+  "x": 265,
+  "y": 123,
+  "level": 0
+ },
+ "cafeteria": {
+  "x": 805,
+  "y": 123,
+  "level": 0
+ },
+ "science-block": {
+  "x": 790,
+  "y": 475.5,
+  "level": 0
+ },
+ "science-ground": {
+  "x": 730,
+  "y": 475.5,
+  "level": 0
+ },
+ "science-first": {
+  "x": 785,
+  "y": 408,
+  "level": 1
+ },
+ "boys-hostel": {
+  "x": 45,
+  "y": 33,
+  "level": 0
+ },
+ "girls-hostel": {
+  "x": 1025,
+  "y": 33,
+  "level": 0
+ },
+ "college-ground": {
+  "x": 95,
+  "y": 528,
+  "level": 0
+ },
+ "sports-room": {
+  "x": 225,
+  "y": 618,
+  "level": 0
+ },
+ "parking-two-wheeler": {
+  "x": 435,
+  "y": 588,
+  "level": 0
+ },
+ "parking-car": {
+  "x": 635,
+  "y": 588,
+  "level": 0
+ },
+ "p18": {
+  "x": 535,
+  "y": 363,
+  "level": 0
+ },
+ "p19": {
+  "x": 360,
+  "y": 363,
+  "level": 0
+ },
+ "p20": {
+  "x": 710,
+  "y": 363,
+  "level": 0
+ },
+ "p21": {
+  "x": 450,
+  "y": 273,
+  "level": 0
+ },
+ "p22": {
+  "x": 620,
+  "y": 273,
+  "level": 0
+ },
+ "p23": {
+  "x": 535,
+  "y": 123,
+  "level": 1
+ },
+ "p24": {
+  "x": 535,
+  "y": 78,
+  "level": 1
+ },
+ "p25": {
+  "x": 475,
+  "y": 78,
+  "level": 1
+ },
+ "p26": {
+  "x": 595,
+  "y": 78,
+  "level": 1
+ },
+ "p27": {
+  "x": 850,
+  "y": 475.5,
+  "level": 0
+ },
+ "p28": {
+  "x": 850,
+  "y": 408,
+  "level": 1
+ },
+ "p29": {
+  "x": 285,
+  "y": 258,
+  "level": 0
+ },
+ "p30": {
+  "x": 265,
+  "y": 183,
+  "level": 0
+ },
+ "p31": {
+  "x": 785,
+  "y": 258,
+  "level": 0
+ },
+ "p32": {
+  "x": 805,
+  "y": 183,
+  "level": 0
+ },
+ "p33": {
+  "x": 155,
+  "y": 70.5,
+  "level": 0
+ },
+ "p34": {
+  "x": 925,
+  "y": 70.5,
+  "level": 0
+ },
+ "p35": {
+  "x": 225,
+  "y": 483,
+  "level": 0
+ }
 };
+const campusStairEdges = [
+ [
+  "stairs-a",
+  "p23"
+ ],
+ [
+  "p27",
+  "p28"
+ ]
+];
+const campusIndoorEdges = [
+ [
+  "block-a",
+  "stairs-a"
+ ],
+ [
+  "block-a",
+  "p21"
+ ],
+ [
+  "block-a",
+  "p22"
+ ],
+ [
+  "p21",
+  "a105"
+ ],
+ [
+  "stairs-a",
+  "p23"
+ ],
+ [
+  "science-block",
+  "science-ground"
+ ],
+ [
+  "science-block",
+  "p27"
+ ],
+ [
+  "p27",
+  "p28"
+ ]
+];
+const campusShapes = [
+ {
+  "kind": "building",
+  "height": 34,
+  "points": [
+   {
+    "x": 219,
+    "y": 69
+   },
+   {
+    "x": 311,
+    "y": 69
+   },
+   {
+    "x": 311,
+    "y": 147
+   },
+   {
+    "x": 219,
+    "y": 147
+   }
+  ]
+ },
+ {
+  "kind": "building",
+  "height": 34,
+  "points": [
+   {
+    "x": 759,
+    "y": 69
+   },
+   {
+    "x": 851,
+    "y": 69
+   },
+   {
+    "x": 851,
+    "y": 147
+   },
+   {
+    "x": 759,
+    "y": 147
+   }
+  ]
+ },
+ {
+  "kind": "building",
+  "height": 16,
+  "points": [
+   {
+    "x": 361,
+    "y": 234
+   },
+   {
+    "x": 709,
+    "y": 234
+   },
+   {
+    "x": 709,
+    "y": 312
+   },
+   {
+    "x": 361,
+    "y": 312
+   }
+  ]
+ },
+ {
+  "kind": "room",
+  "height": 18,
+  "points": [
+   {
+    "x": 379,
+    "y": 241.5
+   },
+   {
+    "x": 409,
+    "y": 241.5
+   },
+   {
+    "x": 409,
+    "y": 261
+   },
+   {
+    "x": 379,
+    "y": 261
+   }
+  ]
+ },
+ {
+  "kind": "deck",
+  "height": 8,
+  "points": [
+   {
+    "x": 435,
+    "y": 51
+   },
+   {
+    "x": 635,
+    "y": 51
+   },
+   {
+    "x": 635,
+    "y": 165
+   },
+   {
+    "x": 435,
+    "y": 165
+   }
+  ]
+ },
+ {
+  "kind": "room",
+  "height": 18,
+  "points": [
+   {
+    "x": 453,
+    "y": 141
+   },
+   {
+    "x": 493,
+    "y": 141
+   },
+   {
+    "x": 493,
+    "y": 159
+   },
+   {
+    "x": 453,
+    "y": 159
+   }
+  ]
+ },
+ {
+  "kind": "room",
+  "height": 18,
+  "points": [
+   {
+    "x": 577,
+    "y": 141
+   },
+   {
+    "x": 617,
+    "y": 141
+   },
+   {
+    "x": 617,
+    "y": 159
+   },
+   {
+    "x": 577,
+    "y": 159
+   }
+  ]
+ },
+ {
+  "kind": "building",
+  "height": 16,
+  "points": [
+   {
+    "x": 705,
+    "y": 447
+   },
+   {
+    "x": 880,
+    "y": 447
+   },
+   {
+    "x": 880,
+    "y": 504
+   },
+   {
+    "x": 705,
+    "y": 504
+   }
+  ]
+ },
+ {
+  "kind": "deck",
+  "height": 8,
+  "points": [
+   {
+    "x": 763,
+    "y": 375
+   },
+   {
+    "x": 875,
+    "y": 375
+   },
+   {
+    "x": 875,
+    "y": 435
+   },
+   {
+    "x": 763,
+    "y": 435
+   }
+  ]
+ },
+ {
+  "kind": "building",
+  "height": 34,
+  "points": [
+   {
+    "x": 0,
+    "y": 0
+   },
+   {
+    "x": 70,
+    "y": 0
+   },
+   {
+    "x": 70,
+    "y": 45
+   },
+   {
+    "x": 0,
+    "y": 45
+   }
+  ]
+ },
+ {
+  "kind": "building",
+  "height": 34,
+  "points": [
+   {
+    "x": 1015,
+    "y": 0
+   },
+   {
+    "x": 1085,
+    "y": 0
+   },
+   {
+    "x": 1085,
+    "y": 45
+   },
+   {
+    "x": 1015,
+    "y": 45
+   }
+  ]
+ }
+];
+const campusTrees = [
+ {
+  "x": 340,
+  "y": 81,
+  "size": 9
+ },
+ {
+  "x": 371,
+  "y": 96,
+  "size": 7
+ },
+ {
+  "x": 695,
+  "y": 81,
+  "size": 8
+ },
+ {
+  "x": 730,
+  "y": 102,
+  "size": 10
+ },
+ {
+  "x": 307,
+  "y": 405,
+  "size": 9
+ },
+ {
+  "x": 340,
+  "y": 426,
+  "size": 7
+ },
+ {
+  "x": 905,
+  "y": 408,
+  "size": 10
+ },
+ {
+  "x": 910,
+  "y": 480,
+  "size": 7
+ },
+ {
+  "x": 435,
+  "y": 432,
+  "size": 8
+ },
+ {
+  "x": 640,
+  "y": 432,
+  "size": 9
+ },
+ {
+  "x": 231,
+  "y": 228,
+  "size": 8
+ },
+ {
+  "x": 843,
+  "y": 231,
+  "size": 9
+ }
+];

@@ -89,46 +89,39 @@
 
     // ---------- places ----------
 
-    const PLACE_LOOK = {
-        "library": "book",
-        "cafeteria": "cup",
-        "a105": "flask",
-        "block-a": "building",
-        "main-gate": "gate",
-        "stairs-a": "stairs",
-        "a201": "door",
-        "a204": "door",
-        "science-block": "building",
-        "science-ground": "door",
-        "science-first": "door"
-    };
-    // short enough for a map label and for a saved timetable's room (12 characters)
-    const SHORT_NAMES = {
-        "stairs-a": "Stairs",
-        "science-block": "Sci Block",
-        "science-ground": "Sci Ground",
-        "science-first": "Sci Floor 1"
-    };
-    const PLACE_IDS = Object.keys(PLACE_LOOK);
-    const isPlace = id => PLACE_IDS.includes(id);
-    const shortName = id => (/^a\d{3}$/.test(id) ? id.toUpperCase()
-        : SHORT_NAMES[id] || (campusLocations[id] ? campusLocations[id].name : id));
-    const look = id => PLACE_LOOK[id] || "door";
-    const aliasesOf = id => (campusLocations[id] && campusLocations[id].aliases) || [];
+    // places, their icons and names all come from campusData.js
+    const PLACE_IDS = Object.keys(campusLocations);
+    const isPlace = id => Object.hasOwn(campusLocations, id);
+    const shortName = id => (isPlace(id) ? campusLocations[id].short : id);
+    const look = id => (isPlace(id) ? campusLocations[id].icon : "door");
+    const aliasesOf = id => (isPlace(id) ? campusLocations[id].aliases : []);
     // rooms known only by the floor they are on, such as B212
     const placeForRoom = room => PLACE_IDS.find(id => aliasesOf(id).includes(room)) || "";
     // a room number says more than the name of its floor; a scanned room may not be on the map at all
     const roomOf = c => (isPlace(c.location) && !/^[A-D]\d{3}$/.test(c.room) ? shortName(c.location) : c.room || "Room?");
     const SUBJECT_LOOK = subject => (/lab|physics|chem/i.test(subject) ? "flask" : "book");
+    // places a class, club or event can be held in
+    const VENUE_IDS = PLACE_IDS.filter(id => campusLocations[id].category !== "stairs" && id !== "main-gate");
 
-    // everyday words for the tiles on the home screen
-    const SEARCH_WORDS = { "cafeteria": ["food", "canteen", "coffee"], "a105": ["lab"], "library": ["books"] };
+    // how search results and campus info are grouped; searching a group's word lists all of it
+    const PLACE_GROUPS = [
+        { title: "Academic", categories: ["academic", "room", "stairs"], words: ["academic", "block"] },
+        { title: "Hostels", categories: ["hostel"], words: ["hostel"] },
+        { title: "Sports", categories: ["sports"], words: ["sports"] },
+        { title: "Parking", categories: ["parking"], words: ["parking"] },
+        { title: "Around campus", categories: ["facility", "gate"], words: [] }
+    ];
+    const groupOf = id => PLACE_GROUPS.find(group => group.categories.includes(campusLocations[id].category));
+    const PIN_RANK = { gate: 0, academic: 1, hostel: 1, facility: 1, sports: 2, parking: 2, room: 3, stairs: 4 };
+
+    // "block" must not match rooms just because they are listed under Academic
+    const block = id => (["room", "stairs"].includes(campusLocations[id].category) ? [] : groupOf(id).words);
 
     function findPlaces(text) {
         const query = text.trim().toLowerCase();
         if (!query) return [];
         return PLACE_IDS.filter(id => [id, shortName(id), campusLocations[id].name]
-            .concat(campusLocations[id].aliases || [], SEARCH_WORDS[id] || [])
+            .concat(aliasesOf(id), campusLocations[id].words, block(id))
             .some(value => value.toLowerCase().includes(query)));
     }
 
@@ -158,7 +151,7 @@
     const STEP_FREE_KEY = "campusnav-step-free";
     let startAt = "main-gate";
     let stepFree = readJSON(STEP_FREE_KEY, false, value => typeof value === "boolean");
-    const START_IDS = PLACE_IDS.filter(id => id !== "stairs-a");
+    const START_IDS = PLACE_IDS.filter(id => campusLocations[id].category !== "stairs");
 
     // an id, a name or another name for a place: old links used all three
     function resolvePlace(text) {
@@ -177,6 +170,7 @@
         places: PLACE_IDS,
         iconOf: id => look(id),
         nameOf: id => shortName(id),
+        rankOf: id => PIN_RANK[campusLocations[id].category],
         onPick: id => { location.hash = "go/" + id; },
         // offer a way back once the map has been moved by hand
         onMoved: moved => { $("#recenter").hidden = !moved || $("#app").classList.contains("full"); },
@@ -240,7 +234,7 @@
     }
 
     const placesHTML = () => '<nav class="places" aria-label="Popular places">' +
-        [["library", "Library"], ["cafeteria", "Food"], ["a105", "Lab"], ["block-a", "Block A"]].map(([id, name]) =>
+        [["library", "Library"], ["cafeteria", "Food"], ["a105", "Lab"], ["block-a", "Block A"]].filter(([id]) => isPlace(id)).map(([id, name]) =>
             '<a class="place" href="#go/' + id + '"><span class="tile">' + icon(look(id)) + "</span>" + name + "</a>"
         ).join("") + "</nav>";
 
@@ -250,8 +244,8 @@
         const wanted = tags.filter(Boolean);
         return wanted.length ? '<p class="sample-row">' + wanted.map(sampleTag).join("") + "</p>" : "";
     };
-    // the Science Block is placed by guesswork until its floor plan arrives
-    const isGuessed = id => String(id).startsWith("science-");
+    // places marked "sample" in the campus file are positioned by guesswork
+    const isGuessed = id => isPlace(id) && campusLocations[id].sample;
 
     const heading2 = (title, extra) => '<div class="section-head"><h2>' + title + "</h2>" + (extra || "") + "</div>";
 
@@ -300,10 +294,22 @@
 
     const { eventHTML, switcher, chips, pageHead } = ListScreens(icon);
 
+    // class rep and club admin have no sign-in, so they stay hidden until they do
+    const STAFF_TOOLS = false;
+    const STAFF_ROUTES = ["cr", "club-admin"];
+    const MORE = [["groups", "people", "Groups"], ["info", "info", "Info"], ["cr", "edit", "Class rep"], ["club-admin", "bell", "Club admin"]]
+        .filter(([to]) => STAFF_TOOLS || !STAFF_ROUTES.includes(to));
+
     const screenTools = () => ({
+        staffTools: STAFF_TOOLS,
         sheet, icon, toast, clock: time => clock(time) + " " + meridiem(time), shortName, switcher, chips, pageHead,
         onChip: run => ListScreens.onChip(sheet, run),
-        rooms: PLACE_IDS.filter(id => id !== "stairs-a" && id !== "main-gate").map(id => ({ id, name: shortName(id) })),
+        rooms: VENUE_IDS.map(id => ({ id, name: shortName(id) })),
+        placeGroups: () => PLACE_GROUPS.map(group => ({
+            title: group.title,
+            places: PLACE_IDS.filter(id => campusLocations[id].category !== "stairs" && campusLocations[id].category !== "room" &&
+                group.categories.includes(campusLocations[id].category)).map(id => campusLocations[id])
+        })).filter(group => group.places.length),
         hasOwnTimetable: () => Boolean(mine),
         changed: () => { classTimetable = getEffectiveTimetable(); }
     });
@@ -325,8 +331,7 @@
                 '<a class="place" href="' + mapsURL(item.query) + '" ' + EXTERNAL + '><span class="tile soft">' + icon(item.icon) + "</span>" +
                 item.name + '<span class="sr-only"> (opens Google Maps in a new tab)</span></a>').join("") + "</nav></section>" +
             "<section>" + heading2("More") + '<nav class="places" aria-label="More">' +
-            [["groups", "people", "Groups"], ["info", "info", "Info"], ["cr", "edit", "Class rep"], ["club-admin", "bell", "Club admin"]]
-                .map(([to, glyph, label]) => '<a class="place" href="#' + to + '"><span class="tile">' + icon(glyph) + "</span>" + label + "</a>").join("") +
+            MORE.map(([to, glyph, label]) => '<a class="place" href="#' + to + '"><span class="tile">' + icon(glyph) + "</span>" + label + "</a>").join("") +
             "</nav></section>" +
             (event ? "<section>" + heading2("Next event", '<a href="#events">All' + icon("next") + "</a>") +
                 '<ul class="cards plain">' + eventHTML(event) + "</ul></section>" : "") +
@@ -342,7 +347,8 @@
               sampleTags([!mine && "Sample timetable", isGuessed(destination) && "Sample location"]) +
               "</span><i>Go" + icon("next") + "</i></a>"
             : "";
-        sheet.innerHTML = '<h1 class="sr-only">Campus map</h1>' + row + placesHTML();
+        sheet.innerHTML = '<h1 class="sr-only">Campus map</h1>' + row + placesHTML() +
+            sampleTags([PLACE_IDS.some(isGuessed) && "Map includes sample places"]);
         drawRoute(route, destination);
         frame(route ? route.path : PLACE_IDS);
     }
@@ -438,6 +444,7 @@
             '<div class="progress-row"><div class="dots" aria-hidden="true">' +
             steps.map((_, i) => "<i" + (i <= stepIndex ? ' class="done"' : "") + "></i>").join("") + "</div>" +
             '<p class="left">' + (left === 1 ? "Last step" : left + " steps left") + "</p></div>" +
+            (stepIndex === 0 ? '<ul class="facts">' + fact("walk", route.metres + " m in total") + fact("day", "About " + route.minutes + " min") + "</ul>" : "") +
             '<div class="controls"><a class="btn" id="end" href="' + escapeHTML(backTo) + '" aria-label="End directions" title="End directions">' + icon("close") + "</a>" +
             '<button class="btn" id="prev" aria-label="Previous step" title="Previous step"' + (stepIndex === 0 ? " disabled" : "") + ">" + icon("back") + "</button>" +
             '<button class="btn primary" id="next">' + (left === 1 ? "I'm here" : "Next") + icon("next") + "</button></div>";
@@ -479,7 +486,7 @@
             (classes.length ? '<ul class="rail">' + rows + "</ul>" : '<div class="empty">' + icon("cup") + "Free day</div>") +
             '<a class="btn primary wide" href="#scan">' + icon("camera") + (mine ? "Scan again" : "Scan my timetable") + "</a>" +
             (mine ? '<button type="button" class="btn wide" id="forget">Remove my timetable</button>' : "") +
-            '<a class="btn plain wide" href="#cr">' + icon("edit") + "Class rep: change a class</a>";
+            (STAFF_TOOLS ? '<a class="btn plain wide" href="#cr">' + icon("edit") + "Class rep: change a class</a>" : "");
         if ($("#forget")) $("#forget").addEventListener("click", () => {
             const removed = mine;
             setMine(null);
@@ -572,6 +579,11 @@
 
     function render() {
         const [name, argument, origin] = location.hash.slice(1).split("/");
+        // old links and bookmarks to a hidden tool land on Home; hashchange renders it
+        if (!STAFF_TOOLS && STAFF_ROUTES.includes(name)) {
+            location.replace("#home");
+            return;
+        }
         const tab = TAB_OF[name] || (["map", "day", "events", "profs"].includes(name) ? name : "home");
         if (location.hash !== lastRoute) stepIndex = 0;
         const changed = location.hash !== lastRoute;
@@ -600,7 +612,7 @@
             drawRoute(null, null);
             ScanScreen.show({
                 sheet, icon, toast,
-                places: PLACE_IDS.filter(id => id !== "stairs-a" && id !== "main-gate")
+                places: VENUE_IDS
                     .map(id => ({ id, name: shortName(id), rooms: aliasesOf(id) })),
                 save: list => {
                     const stored = setMine(list);
@@ -656,9 +668,11 @@
     function search() {
         if (!input.value.trim()) return suggest();
         const found = findPlaces(input.value);
-        const rows = found.slice(0, 5)
-            .map(id => placeRow(id))
-            .concat(findNearby(input.value).map(item =>
+        const shown = found.slice(0, 8);
+        const rows = PLACE_GROUPS.flatMap(group => {
+            const members = shown.filter(id => groupOf(id) === group);
+            return members.length ? ['<li class="heading">' + group.title + "</li>"].concat(members.map(id => placeRow(id))) : [];
+        }).concat(findNearby(input.value).map(item =>
                 '<li><a href="' + mapsURL(item.query) + '" ' + EXTERNAL + ">" + icon(item.icon) + item.name + " nearby" + icon("out") + "</a></li>"));
         const people = ProfScreen.find(input.value).slice(0, 3)
             .map(prof => '<li><a href="#profs/' + prof.id + '">' + icon("people") + escapeHTML(prof.name) + "</a></li>");

@@ -1,28 +1,38 @@
-// A tilted ("2.5D") drawing of the campus over the same coordinates and road graph as the app.
-// It is a schematic: building shapes and heights are illustrative, not surveyed.
+// A tilted ("2.5D") drawing of the campus from the shapes, trees and paths in campusData.js.
+// Building heights are illustrative.
 (function () {
     "use strict";
 
     const NS = "http://www.w3.org/2000/svg";
     const TURN = -26 * Math.PI / 180;   // the campus is turned a little ...
     const SQUASH = 0.7;                 // ... and seen from above at an angle
-    const SPREAD = 1.5;                 // stretch north-south so it fills a phone
 
-    const UPPER = Object.keys(mapCoordinates).filter(id => CampusRoutes.level(id) === 1);
-    const INDOORS = ["block-a", "block-a-left-entry", "block-a-right-entry", "a105", "stairs-a",
-        "science-block", "science-ground", "science-stairs"];
     const GROUND_FLOOR = 16;
     const UPPER_FLOOR = 92;
-    const heightOf = id => (UPPER.includes(id) ? UPPER_FLOOR
-        : INDOORS.includes(id) ? GROUND_FLOOR
-            : id === "library" || id === "cafeteria" ? 34 : 0);
+
+    function inside(point, polygon) {
+        let within = false;
+        polygon.forEach((a, i) => {
+            const b = polygon[(i + 1) % polygon.length];
+            if ((a.y > point.y) !== (b.y > point.y) && point.x < a.x + (b.x - a.x) * (point.y - a.y) / (b.y - a.y)) within = !within;
+        });
+        return within;
+    }
+    const buildings = campusShapes.filter(s => s.kind === "building");
+    const roofAt = point => Math.max(0, ...buildings.filter(s => inside(point, s.points)).map(s => s.height));
+    const INDOORS = new Set(campusIndoorEdges.flat());
+    // upper floors float; a ground point inside a building stands on that building's roof
+    const heightOf = id => {
+        const point = mapCoordinates[id];
+        if (point.level === 1) return UPPER_FLOOR;
+        return roofAt(point) || (INDOORS.has(id) ? GROUND_FLOOR : 0);
+    };
 
     // world (x, y on the ground, z up) to screen
     function project(x, y, z) {
-        const yy = y * SPREAD;
         return {
-            x: x * Math.cos(TURN) - yy * Math.sin(TURN),
-            y: (x * Math.sin(TURN) + yy * Math.cos(TURN)) * SQUASH - (z || 0)
+            x: x * Math.cos(TURN) - y * Math.sin(TURN),
+            y: (x * Math.sin(TURN) + y * Math.cos(TURN)) * SQUASH - (z || 0)
         };
     }
     const nodeXY = id => project(mapCoordinates[id].x, mapCoordinates[id].y, heightOf(id));
@@ -36,7 +46,7 @@
     }
 
     window.CampusMap = function (svg, options) {
-        const { roads, places, iconOf, nameOf, onPick, onMoved, padding } = options;
+        const { roads, places, iconOf, nameOf, rankOf, onPick, onMoved, padding } = options;
 
         const ground = el("g", {}, svg);
         const scenery = el("g", {}, svg);
@@ -46,37 +56,42 @@
         const markLayer = el("g", {}, svg);
 
         // ---------- roads on the ground ----------
-        const OUTDOOR = ["main-gate", "main-road-bottom", "block-a", "left-road-junction", "left-road-mid",
-            "library-entrance", "library", "right-road-junction", "right-road-mid", "cafeteria-entrance", "cafeteria",
-            "science-block"];
+        const indoorLinks = new Set(campusIndoorEdges.map(pair => pair.slice().sort().join("|")));
         const edges = [];
         const seen = new Set();
         Object.keys(roads).forEach(a => Object.keys(roads[a]).forEach(b => {
             const key = [a, b].sort().join("|");
-            if (!seen.has(key)) { seen.add(key); edges.push([a, b]); }
+            if (!seen.has(key)) { seen.add(key); edges.push([a, b, key]); }
         }));
+        const outdoor = ([a, b, key]) => !indoorLinks.has(key) && !mapCoordinates[a].level && !mapCoordinates[b].level;
         const flat = id => project(mapCoordinates[id].x, mapCoordinates[id].y, 0);
-        ["m-kerb", "m-road"].forEach(cls => edges.forEach(([a, b]) => {
-            if (OUTDOOR.includes(a) && OUTDOOR.includes(b)) {
-                el("polyline", { points: text([flat(a), flat(b)]), class: cls }, ground);
-            }
+        ["m-kerb", "m-road"].forEach(cls => edges.filter(outdoor).forEach(([a, b]) => {
+            el("polyline", { points: text([flat(a), flat(b)]), class: cls }, ground);
         }));
 
         // ---------- solid shapes ----------
-        // a box from z0 to z1; only the walls that face the viewer are drawn, then the roof
-        function prism(parent, x, y, w, d, z0, z1, cls) {
+        // a block from z0 to z1; only the walls that face the viewer are drawn, then the roof
+        function prism(parent, outline, z0, z1, cls) {
             const group = el("g", { class: cls }, parent);
-            const corners = [[x, y], [x + w, y], [x + w, y + d], [x, y + d]];
-            corners.forEach((corner, i) => {
-                const next = corners[(i + 1) % 4];
-                const a = project(corner[0], corner[1], z0);
-                const b = project(next[0], next[1], z0);
-                // walking clockwise on screen, an edge faces the viewer when it runs right to left
-                if (b.x >= a.x) return;
-                const side = i === 2 ? "m-front" : "m-flank";
-                el("polygon", { points: text([a, b, project(next[0], next[1], z1), project(corner[0], corner[1], z1)]), class: side }, group);
-            });
-            el("polygon", { points: text(corners.map(c => project(c[0], c[1], z1))), class: "m-roof" }, group);
+            // go round every outline the same way, whichever way it was traced
+            const turns = outline.reduce((sum, a, i) => {
+                const b = outline[(i + 1) % outline.length];
+                return sum + a.x * b.y - b.x * a.y;
+            }, 0);
+            const corners = turns < 0 ? outline.slice().reverse() : outline;
+            corners.map((a, i) => [a, corners[(i + 1) % corners.length]])
+                // far walls first, so near ones cover them on L-shaped buildings
+                .sort((one, two) => project(one[0].x, one[0].y).y + project(one[1].x, one[1].y).y -
+                    project(two[0].x, two[0].y).y - project(two[1].x, two[1].y).y)
+                .forEach(([from, to]) => {
+                    const a = project(from.x, from.y, z0);
+                    const b = project(to.x, to.y, z0);
+                    // walking clockwise on screen, an edge faces the viewer when it runs right to left
+                    if (b.x >= a.x) return;
+                    const side = Math.abs(to.x - from.x) >= Math.abs(to.y - from.y) ? "m-front" : "m-flank";
+                    el("polygon", { points: text([a, b, project(to.x, to.y, z1), project(from.x, from.y, z1)]), class: side }, group);
+                });
+            el("polygon", { points: text(corners.map(c => project(c.x, c.y, z1))), class: "m-roof" }, group);
             return group;
         }
 
@@ -87,42 +102,44 @@
             el("circle", { cx: base.x, cy: base.y - size, r: size }, g);
         }
 
-        // soft ground shadows, then back-to-front buildings
-        [[84, 214, 96, 56], [624, 214, 96, 56], [226, 322, 350, 56], [570, 466, 175, 38]].forEach(([x, y, w, d]) => {
-            el("polygon", {
-                points: text([[x + 10, y + 8], [x + w + 18, y + 8], [x + w + 18, y + d + 10], [x + 10, y + d + 10]].map(c => project(c[0], c[1], 0))),
-                class: "m-shade"
-            }, scenery);
+        const centreOf = shape => ({
+            x: shape.points.reduce((sum, p) => sum + p.x, 0) / shape.points.length,
+            y: shape.points.reduce((sum, p) => sum + p.y, 0) / shape.points.length
         });
-        [[205, 222, 9], [236, 232, 7], [560, 222, 8], [595, 236, 10], [172, 438, 9], [205, 452, 7], [770, 440, 10], [775, 488, 7],
-            [300, 456, 8], [505, 456, 9], [96, 320, 8], [708, 322, 9]].forEach(([x, y, r]) => tree(x, y, r));
+        const depth = shape => project(centreOf(shape).x, centreOf(shape).y).y;
+        const farFirst = list => list.slice().sort((a, b) => depth(a) - depth(b));
+        const decks = campusShapes.filter(s => s.kind === "deck");
 
-        prism(scenery, 84, 214, 92, 52, 0, 34, "m-block");
-        prism(scenery, 624, 214, 92, 52, 0, 34, "m-block");
-        prism(lower, 226, 324, 348, 52, 0, GROUND_FLOOR, "m-block");
-        prism(lower, 244, 329, 30, 13, GROUND_FLOOR, GROUND_FLOOR + 18, "m-room");
+        // soft ground shadows, then back-to-front buildings
+        buildings.forEach(shape => {
+            el("polygon", { points: text(shape.points.map(p => project(p.x + 14, p.y + 12, 0))), class: "m-shade" }, scenery);
+        });
+        campusTrees.forEach(t => tree(t.x, t.y, t.size));
+        farFirst(buildings).forEach(shape => prism(lower, shape.points, 0, shape.height, "m-block"));
 
         // level 1 stands on pillars above the ground floor
-        [[308, 210], [492, 210], [308, 270], [492, 270]].forEach(([x, y]) => {
-            el("polyline", { points: text([project(x, y, 0), project(x, y, UPPER_FLOOR - 8)]), class: "m-pillar" }, upper);
+        farFirst(decks).forEach(shape => {
+            const centre = centreOf(shape);
+            shape.points.forEach(p => {
+                const x = p.x + (centre.x - p.x) * 0.08;
+                const y = p.y + (centre.y - p.y) * 0.08;
+                el("polyline", { points: text([project(x, y, 0), project(x, y, UPPER_FLOOR - shape.height)]), class: "m-pillar" }, upper);
+            });
+            prism(upper, shape.points, UPPER_FLOOR - shape.height, UPPER_FLOOR, "m-deck");
         });
-        prism(upper, 300, 202, 200, 76, UPPER_FLOOR - 8, UPPER_FLOOR, "m-deck");
-        prism(upper, 318, 262, 40, 12, UPPER_FLOOR, UPPER_FLOOR + 18, "m-room");
-        prism(upper, 442, 262, 40, 12, UPPER_FLOOR, UPPER_FLOOR + 18, "m-room");
 
-        // the Science Block: the same two levels, smaller
-        prism(lower, 570, 466, 175, 38, 0, GROUND_FLOOR, "m-block");
-        [[634, 424], [734, 424], [634, 454], [734, 454]].forEach(([x, y]) => {
-            el("polyline", { points: text([project(x, y, 0), project(x, y, UPPER_FLOOR - 8)]), class: "m-pillar" }, upper);
+        // rooms are small raised boxes on whatever they stand on
+        farFirst(campusShapes.filter(s => s.kind === "room")).forEach(shape => {
+            const centre = centreOf(shape);
+            const raised = decks.some(deck => inside(centre, deck.points));
+            const base = raised ? UPPER_FLOOR : roofAt(centre);
+            prism(raised ? upper : lower, shape.points, base, base + shape.height, "m-room");
         });
-        prism(upper, 628, 418, 112, 40, UPPER_FLOOR - 8, UPPER_FLOOR, "m-deck");
 
         // corridors lie on their floors; the stairs climb between them
-        edges.forEach(([a, b]) => {
-            if (OUTDOOR.includes(a) && OUTDOOR.includes(b)) return;
-            const climbs = UPPER.includes(a) !== UPPER.includes(b);
-            const parent = UPPER.includes(a) || UPPER.includes(b) ? upper : lower;
-            el("polyline", { points: text([nodeXY(a), nodeXY(b)]), class: climbs ? "m-stair" : "m-path" }, parent);
+        edges.filter(edge => !outdoor(edge)).forEach(([a, b]) => {
+            const floors = mapCoordinates[a].level + mapCoordinates[b].level;
+            el("polyline", { points: text([nodeXY(a), nodeXY(b)]), class: floors === 1 ? "m-stair" : "m-path" }, floors ? upper : lower);
         });
 
         // ---------- pins ----------
@@ -135,8 +152,21 @@
             g.addEventListener("keydown", event => {
                 if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onPick(id); }
             });
-            return { id, g, inner };
-        });
+            return { id, g, inner, covered: false };
+        }).sort((a, b) => rankOf(a.id) - rankOf(b.id));
+        const PIN_GAP = 34;
+
+        function declutter(unit) {
+            const taken = [youInner, flagInner].filter(node => node.dataset.at && node.parentNode.style.display !== "none")
+                .map(node => node.dataset.at.split(",").map(Number));
+            pins.forEach(pin => {
+                if (!pin.inner.dataset.at) return;
+                const [x, y] = pin.inner.dataset.at.split(",").map(Number);
+                const crowded = !pin.covered && taken.some(([px, py]) => Math.hypot(px - x, py - y) < PIN_GAP * unit);
+                pin.g.style.display = pin.covered || crowded ? "none" : "";
+                if (!pin.covered && !crowded) taken.push([x, y]);
+            });
+        }
 
         const you = el("g", { class: "m-you" }, markLayer);
         const youInner = el("g", {}, you);
@@ -157,11 +187,14 @@
         let wanted = null;
         let userMoved = false;
         let scale = 1; // map units per screen pixel, kept when a panel changes size
-        const everywhere = Object.keys(mapCoordinates).map(nodeXY);
+        const everywhere = Object.keys(mapCoordinates).map(nodeXY)
+            .concat(campusShapes.flatMap(s => s.points.map(p => project(p.x, p.y, 0))));
         const limits = {
             left: Math.min(...everywhere.map(p => p.x)), right: Math.max(...everywhere.map(p => p.x)),
             top: Math.min(...everywhere.map(p => p.y)), bottom: Math.max(...everywhere.map(p => p.y))
         };
+        // a big campus can be zoomed out until all of it fits a phone
+        const farthest = Math.max(2.2, (limits.right - limits.left) / 300);
         const between = (value, low, high) => Math.max(low, Math.min(high, value));
         function setMoved(value) {
             if (userMoved === value) return;
@@ -183,6 +216,7 @@
                 const [x, y] = node.dataset.at.split(",");
                 node.setAttribute("transform", "translate(" + x + " " + y + ") scale(" + unit + ")");
             });
+            declutter(unit);
         }
 
         // show these places in the part of the map that no panel is covering
@@ -231,7 +265,7 @@
             pins.forEach(pin => {
                 place(pin.inner, nodeXY(pin.id));
                 // the blue dot and the floating flag replace the pins they stand on
-                pin.g.style.display = pin.id === youAt || pin.id === destination ? "none" : "";
+                pin.covered = pin.id === youAt || pin.id === destination;
             });
             flag.style.display = destination ? "" : "none";
             if (destination) {
@@ -273,7 +307,7 @@
             cancelAnimationFrame(animation);
             const sx = cx - box.left;
             const sy = cy - box.top;
-            const unit = between(scale / factor, 0.18, 2.2);
+            const unit = between(scale / factor, 0.18, farthest);
             setView(view.x + (sx - dx) * scale, view.y + (sy - dy) * scale, sx, sy, unit, box);
             setMoved(true);
             paint();

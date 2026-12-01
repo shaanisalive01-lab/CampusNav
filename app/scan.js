@@ -316,7 +316,8 @@
             subject: value("subject").slice(0, 60),
             location,
             // keep a room number such as B212 when the chosen place is the floor it is on
-            room: place && !(place.rooms || []).includes(card.dataset.room) ? place.name : (card.dataset.room || "").slice(0, 12)
+            // a saved room is at most 12 characters
+            room: (place && !(place.rooms || []).includes(card.dataset.room) ? place.name : card.dataset.room || "").slice(0, 12)
         };
     }
 
