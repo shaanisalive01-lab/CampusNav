@@ -463,6 +463,19 @@ progress { width: 100%; height: 8px; margin-top: 14px; accent-color: var(--blue)
 /* ---------- marks on made-up information: dashed, so it never looks official ---------- */
 
 .sample-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.places + .sample-row { justify-content: center; margin: 14px 0 0; }
+
+/* ---------- sample sign-in ---------- */
+
+.app.signin .tabs, .app.signin .top { display: none; }
+.app.full.signin .sheet { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+.login { max-width: 380px; margin: 0 auto; padding-top: 64px; }
+.login-logo { font-weight: 700; text-align: center; }
+.login-logo span { color: var(--blue); }
+.login h1 { margin: 18px 0 8px; font-size: 1.9rem; letter-spacing: -0.03em; text-align: center; }
+.login .sample-row { justify-content: center; margin-bottom: 16px; }
+.login-card { display: grid; gap: 12px; padding: 18px 16px; background: var(--panel); border-radius: 28px; box-shadow: var(--lift); }
+.login-card .note, .login-card .btn.wide { margin-top: 0; }
 .sample-tag { display: inline-block; padding: 2px 8px; border: 1.5px dashed var(--ink-2); border-radius: 8px; color: var(--ink-2); font-size: 0.68rem; font-weight: 600; line-height: 1.5; letter-spacing: 0; vertical-align: middle; }
 .card-text .sample-row, .next-row .sample-row { margin: 4px 0 0; }
 .card-text > .sample-row span { display: inline-block; }

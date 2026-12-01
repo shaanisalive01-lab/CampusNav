@@ -302,6 +302,7 @@
 
     const screenTools = () => ({
         staffTools: STAFF_TOOLS,
+        session: LoginScreen.session(),
         sheet, icon, toast, clock: time => clock(time) + " " + meridiem(time), shortName, switcher, chips, pageHead,
         onChip: run => ListScreens.onChip(sheet, run),
         rooms: VENUE_IDS.map(id => ({ id, name: shortName(id) })),
@@ -318,7 +319,8 @@
         const state = upNext();
         const t = now();
         const hour = t.getHours();
-        const hello = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+        const hello = (hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening") +
+            (LoginScreen.session() === "guest" ? ", guest" : "");
         const event = getAllEvents()[0];
         sheet.innerHTML = '<div class="home-screen">' +
             '<header class="hello"><p>' + escapeHTML(t.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })) +
@@ -573,7 +575,7 @@
     let backTo = "#home";
     const scrolled = new Map();
     const TITLES = { home: "Home", map: "Map", day: "My day", profs: "Professors", events: "Events" };
-    const SCREEN_TITLES = { groups: "Groups", info: "Campus info", cr: "Class rep", "club-admin": "Club admin", scan: "Scan" };
+    const SCREEN_TITLES = { login: "Sign in", groups: "Groups", info: "Campus info", cr: "Class rep", "club-admin": "Club admin", scan: "Scan" };
     // screens without a tab of their own light up the tab they belong to
     const TAB_OF = { scan: "day", cr: "day", go: "map", groups: "events", "club-admin": "events", info: "home" };
 
@@ -582,6 +584,10 @@
         // old links and bookmarks to a hidden tool land on Home; hashchange renders it
         if (!STAFF_TOOLS && STAFF_ROUTES.includes(name)) {
             location.replace("#home");
+            return;
+        }
+        if (LoginScreen.needsLogin(location.hash)) {
+            location.replace("#login");
             return;
         }
         const tab = TAB_OF[name] || (["map", "day", "events", "profs"].includes(name) ? name : "home");
@@ -596,8 +602,10 @@
         }
         document.title = (name === "go" ? "Directions" : SCREEN_TITLES[name] || TITLES[tab]) + " | CampusNav";
         ThemeMenu.close();
+        // the sign-in page stands alone, without the tabs or search
+        app.classList.toggle("signin", name === "login");
         app.classList.toggle("full", tab !== "map");
-        app.classList.toggle("home", tab === "home" && name !== "info");
+        app.classList.toggle("home", tab === "home" && name !== "info" && name !== "login");
         if (tab !== "map") $("#recenter").hidden = true;
         else $("#recenter").hidden = !campus.moved();
         closeResults();
@@ -608,7 +616,10 @@
             if (link.dataset.tab === tab) link.setAttribute("aria-current", "page");
             else link.removeAttribute("aria-current");
         });
-        if (name === "scan") {
+        if (name === "login") {
+            drawRoute(null, null);
+            LoginScreen.show(screenTools());
+        } else if (name === "scan") {
             drawRoute(null, null);
             ScanScreen.show({
                 sheet, icon, toast,

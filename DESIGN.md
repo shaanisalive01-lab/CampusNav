@@ -8,6 +8,8 @@ The front end switched to this design on 26 November 2026. A local copy of the p
 - The map is drawn from `campusData.js`, generated from `campus/campus.geojson` by `tools/build-campus.js`. Building heights are illustrative, and the current sample drawing is not surveyed.
 - When pins would overlap, the less important one is hidden until the map is zoomed in.
 
+- A sample sign-in page with a guest option stands alone, without tabs or search. Its boxes are read-only so no one types a real password.
+
 ## Look
 - Neutral surfaces and one blue (`#2457d6` light, `#8fadff` dark). Tokens are at the top of `app/app.css`; the dark values appear twice.
 - Lexend. Rounded panels; the room number is the largest thing on a screen.

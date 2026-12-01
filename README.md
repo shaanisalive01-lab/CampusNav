@@ -8,6 +8,7 @@ A phone-first campus app for SMVIT students: your next class, the way to it, you
 
 ## What it does
 
+- **Sample sign-in:** a first visit to Home offers a sample student or **Continue as guest**. The sample details cannot be edited, nothing is checked or sent, and both choices see the same app. Shared links skip this page. Reach it again from Campus info.
 - **Home:** your next class with a countdown and when to leave, the rest of today, campus shortcuts and the next event.
 - **Map and directions:** a tilted campus map you can drag and zoom. Step-by-step directions with the total distance, from the Main Gate or another listed place, with a **No stairs** option. Search and Campus info group places into academic, hostels, sports and parking.
 - **Timetable scanner:** take or choose a photo of your timetable. It is read in your browser and is not uploaded. Check every class before saving, because photo reading makes mistakes.
@@ -30,7 +31,8 @@ The other campus places, routes and walking distances carry no label, but **they
 - There is no server and no sign-in, so the class rep and club admin tools are hidden. This is not security: the code is public. What is saved stays in that browser, and other students do not see it.
 - The photo scanner was tuned on one timetable layout. Other layouts or photos may read worse.
 - The app has no offline mode. The font (Google Fonts) and the photo reading library (jsDelivr) load from other websites.
-- It has not been tested on a range of real phones.
+- It has not been tested on a range of real phones, or with many people on the public site at once.
+- The sign-in page is a picture of how entry could work, not security. Real sign-in needs a server. GitHub says Pages sites should not be used to send passwords.
 
 ## Run it on your computer
 
@@ -46,10 +48,10 @@ To preview another time of the week, add `?now=Mon@09:48` before the `#`, for ex
 
 ## Tests
 
-The timetable reader and the campus converter have automated tests (needs Node.js):
+The timetable reader, the campus converter and the sample sign-in rules have automated tests (needs Node.js):
 
 ```bash
-node --test app/parser.test.js app/parser.stacked.test.js tools/build-campus.test.js
+node --test app/parser.test.js app/parser.stacked.test.js app/login.test.js tools/build-campus.test.js
 ```
 
 The screens have no automated tests yet.

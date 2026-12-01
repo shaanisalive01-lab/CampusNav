@@ -28,6 +28,9 @@
                     ? row("#cr", "edit", "Class rep", "Change a room or time, or cancel a class") +
                       row("#club-admin", "edit", "Club admin", "Publish a club event")
                     : "")) +
+            group("Your entry", row("#login", "people",
+                ctx.session === "student" ? "Sample student" : ctx.session === "guest" ? "Guest" : "Not signed in",
+                "Open the sample sign-in page")) +
             group('Notices <span class="sample-tag">Sample</span>', NOTICES.map(n => '<li><div class="line still"><span class="tile">' + ctx.icon("bell") + "</span><span><strong>" +
                 escapeHTML(n.name) + "</strong><small>" + escapeHTML(n.about) + "</small></span></div></li>").join(""));
     }
