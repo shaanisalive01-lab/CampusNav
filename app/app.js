@@ -100,6 +100,8 @@
     // a room number says more than the name of its floor; a scanned room may not be on the map at all
     const roomOf = c => (isPlace(c.location) && !/^[A-D]\d{3}$/.test(c.room) ? shortName(c.location) : c.room || "Room?");
     const SUBJECT_LOOK = subject => (/lab|physics|chem/i.test(subject) ? "flask" : "book");
+    // places a problem can be reported about: anywhere on the map except the stairs
+    const REPORT_PLACES = PLACE_IDS.filter(id => campusLocations[id].category !== "stairs").map(id => ({ id, name: campusLocations[id].name }));
     // places a class, club or event can be held in
     const VENUE_IDS = PLACE_IDS.filter(id => campusLocations[id].category !== "stairs" && id !== "main-gate");
 
@@ -440,7 +442,8 @@
                 (here ? "<p>" + escapeHTML(here) + "</p>" : "") +
                 sampleTags([here && !mine && "Sample timetable", isGuessed(destination) && "Sample location"]) + "</div>" +
                 '<div class="controls two"><button class="btn" id="prev" aria-label="Previous step" title="Previous step">' + icon("back") + "</button>" +
-                '<a class="btn primary" href="#home">Done</a></div>';
+                '<a class="btn primary" href="#home">Done</a></div>' +
+                '<a class="btn plain wide" href="#report/' + encodeURIComponent(destination) + '">Something wrong here? Report a problem</a>';
             $("#prev").addEventListener("click", () => move(-1));
             drawRoute(route, destination, { from: route.path.length - 1, to: route.path.length - 1 });
             frame([destination]);
@@ -460,7 +463,8 @@
             steps.map((_, i) => "<i" + (i <= stepIndex ? ' class="done"' : "") + "></i>").join("") + "</div>" +
             '<p class="left">' + (left === 1 ? "Last step" : left + " steps left") + "</p></div>" +
             (stepIndex === 0 ? '<ul class="facts">' + fact("walk", route.metres + " m in total") + fact("day", "About " + route.minutes + " min") +
-                '<li class="share-item"><button type="button" class="share-chip" id="share">' + icon("share") + "Share</button></li></ul>" : "") +
+                '<li class="share-item"><button type="button" class="share-chip" id="share">' + icon("share") + "Share</button></li>" +
+                '<li class="share-item"><a class="share-chip" href="#report/' + encodeURIComponent(destination) + '">' + icon("flag") + "Report</a></li></ul>" : "") +
             '<div class="controls"><a class="btn" id="end" href="' + escapeHTML(backTo) + '" aria-label="End directions" title="End directions">' + icon("close") + "</a>" +
             '<button class="btn" id="prev" aria-label="Previous step" title="Previous step"' + (stepIndex === 0 ? " disabled" : "") + ">" + icon("back") + "</button>" +
             '<button class="btn primary" id="next">' + (left === 1 ? "I'm here" : "Next") + icon("next") + "</button></div>";
@@ -595,9 +599,9 @@
     let backTo = "#home";
     const scrolled = new Map();
     const TITLES = { home: "Home", map: "Map", day: "My day", profs: "Professors", events: "Events" };
-    const SCREEN_TITLES = { login: "Sign in", groups: "Groups", info: "Campus info", cr: "Class rep", "club-admin": "Club admin", scan: "Scan" };
+    const SCREEN_TITLES = { report: "Report a problem", login: "Sign in", groups: "Groups", info: "Campus info", cr: "Class rep", "club-admin": "Club admin", scan: "Scan" };
     // screens without a tab of their own light up the tab they belong to
-    const TAB_OF = { scan: "day", cr: "day", go: "map", groups: "events", "club-admin": "events", info: "home" };
+    const TAB_OF = { scan: "day", cr: "day", go: "map", groups: "events", "club-admin": "events", info: "home", report: "home" };
 
     function render() {
         const [name, argument, origin] = location.hash.slice(1).split("/");
@@ -625,7 +629,7 @@
         // the sign-in page stands alone, without the tabs or search
         app.classList.toggle("signin", name === "login");
         app.classList.toggle("full", tab !== "map");
-        app.classList.toggle("home", tab === "home" && name !== "info" && name !== "login");
+        app.classList.toggle("home", tab === "home" && !["info", "login", "report"].includes(name));
         if (tab !== "map") $("#recenter").hidden = true;
         else $("#recenter").hidden = !campus.moved();
         closeResults();
@@ -639,6 +643,11 @@
         if (name === "login") {
             drawRoute(null, null);
             LoginScreen.show(screenTools());
+        } else if (name === "report") {
+            drawRoute(null, null);
+            let place = "";
+            try { place = resolvePlace(decodeURIComponent(argument || "")); } catch (error) { /* a broken link: no place chosen */ }
+            ReportScreen.show({ ...screenTools(), place, places: REPORT_PLACES });
         } else if (name === "scan") {
             drawRoute(null, null);
             ScanScreen.show({

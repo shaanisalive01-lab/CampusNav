@@ -10,6 +10,7 @@ A phone-first campus app for SMVIT students: your next class, the way to it, you
 
 - **Offline use:** after one visit with internet the app keeps its own files and opens without a signal. Directions, search, the map and the timetable all work. Google Maps links, the font and photo scanning need internet. A new release is saved the next time the app is opened online.
 - **Share:** send a route (for example to a hostel) from the first step of the directions, or share the app from Campus info. It uses the phone's share sheet, or copies the link.
+- **Report a problem (sample):** from the directions (**Report**), the "You're here" screen or Campus info. Choose a place and a kind of problem and describe it. It sends nothing and saves nothing: a real one needs a server and someone at the college to read the reports. Safety problems show 112 and a note that the college's committee details are not added yet.
 - **Sample sign-in:** a first visit to Home offers a sample student or **Continue as guest**. The sample details cannot be edited, nothing is checked or sent, and both choices see the same app. Shared links skip this page. Reach it again from Campus info.
 - **Home:** your next class with a countdown and when to leave, the rest of today, campus shortcuts and the next event.
 - **Map and directions:** a tilted campus map you can drag and zoom. Step-by-step directions with the total distance, from the Main Gate or another listed place, with a **No stairs** option. Search takes words in any order, offers close matches for typos when nothing matches exactly, and finds places by everyday words such as toilet, canteen or bank. Results and Campus info group places into academic, hostels, sports, parking and other facilities.
@@ -34,6 +35,7 @@ The other campus places, routes and walking distances carry no label, but **they
 - The photo scanner was tuned on one timetable layout. Other layouts or photos may read worse.
 - Offline use needs a first visit with internet, and a browser that supports it. The font (Google Fonts) and the photo reading library (jsDelivr) load from other websites and are not saved. Offline use is not yet tested on real phones.
 - It has not been tested on a range of real phones, or with many people on the public site at once.
+- The report screen is a picture of how reporting could work. Nothing reaches anyone. Before a real one: decide who reads and answers reports, how serious complaints (harassment, ragging, safety) reach the right committee, and how personal data is handled.
 - The sign-in page is a picture of how entry could work, not security. Real sign-in needs a server. GitHub says Pages sites should not be used to send passwords.
 
 ## Run it on your computer
@@ -50,10 +52,10 @@ To preview another time of the week, add `?now=Mon@09:48` before the `#`, for ex
 
 ## Tests
 
-The timetable reader, the campus converter, the sample sign-in rules and search have automated tests (needs Node.js):
+The timetable reader, the campus converter, the sample sign-in and report rules and search have automated tests (needs Node.js):
 
 ```bash
-node --test app/parser.test.js app/parser.stacked.test.js app/login.test.js app/search.test.js app/share.test.js app/sw.test.js tools/build-campus.test.js
+node --test app/parser.test.js app/parser.stacked.test.js app/login.test.js app/search.test.js app/share.test.js app/sw.test.js app/report.test.js tools/build-campus.test.js
 ```
 
 The screens have no automated tests yet.
@@ -71,6 +73,7 @@ The screens have no automated tests yet.
 | `eventsData.js` | Sample weekly events and club events |
 | `app/professors.js` | Professor entries (samples) |
 | `sw.js` | Offline use: keeps the app's files and renews them on a new release. Needs no list of files |
+| `app/report.js` | The sample report-a-problem screen and its checks |
 | `app/share.js`, `app/offline.js` | Sharing a route, and registering the offline worker |
 | `app/search.js` | Search: any word order, close matches for typos |
 | `utils.js` | Shared checks and safe browser storage |
