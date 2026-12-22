@@ -4,10 +4,10 @@
 
     const people = () => window.PROFESSORS || [];
 
-    function find(text) {
-        const query = text.trim().toLowerCase();
-        if (!query) return [];
-        return people().filter(p => [p.name, p.department].concat(p.clubs).some(v => v.toLowerCase().includes(query)));
+    const fieldsOf = p => [p.name, p.department].concat(p.clubs);
+
+    function find(text, fuzzy) {
+        return CampusSearch.rank(text, people(), fieldsOf, { fuzzy });
     }
 
     const initials = name => name.replace(/^(prof|dr|mr|mrs|ms)\.?\s+/i, "").split(/\s+/).map(part => part[0]).slice(0, 2).join("").toUpperCase();
@@ -55,7 +55,7 @@
             if (button) copy(ctx, button.dataset.email);
         });
         const paint = () => {
-            const shown = filter.value.trim() ? find(filter.value) : people();
+            const shown = CampusSearch.filter(filter.value, people(), fieldsOf);
             list.innerHTML = shown.map(p => row(ctx, p, p.id === selected)).join("") ||
                 '<li class="empty">No professor found</li>';
         };

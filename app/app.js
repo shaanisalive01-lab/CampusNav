@@ -117,12 +117,10 @@
     // "block" must not match rooms just because they are listed under Academic
     const block = id => (["room", "stairs"].includes(campusLocations[id].category) ? [] : groupOf(id).words);
 
-    function findPlaces(text) {
-        const query = text.trim().toLowerCase();
-        if (!query) return [];
-        return PLACE_IDS.filter(id => [id, shortName(id), campusLocations[id].name]
-            .concat(aliasesOf(id), campusLocations[id].words, block(id))
-            .some(value => value.toLowerCase().includes(query)));
+    // best matches first; fuzzy also forgives typos (see search.js)
+    function findPlaces(text, fuzzy) {
+        return CampusSearch.rank(text, PLACE_IDS, id => [shortName(id), campusLocations[id].name, id]
+            .concat(aliasesOf(id), campusLocations[id].words, block(id)), { fuzzy });
     }
 
     // ---------- nearby: the same Google Maps searches as the original project ----------
@@ -136,10 +134,13 @@
     const mapsURL = query => "https://www.google.com/maps/search/" + encodeURIComponent(query + " near SMVIT Bangalore");
     const EXTERNAL = 'target="_blank" rel="noopener noreferrer"';
 
-    function findNearby(text) {
-        const query = text.trim().toLowerCase();
+    // these open Google Maps, so they match only the start of a word, or a typo when nothing else matched
+    const nearbyWords = item => [item.name].concat(item.words);
+    function findNearby(text, fuzzy) {
+        const query = CampusSearch.normalize(text);
         if (query.length < 2) return [];
-        return NEARBY.filter(item => [item.name.toLowerCase()].concat(item.words).some(word => word.startsWith(query)));
+        if (fuzzy) return CampusSearch.rank(text, NEARBY, nearbyWords, { fuzzy });
+        return NEARBY.filter(item => nearbyWords(item).some(word => CampusSearch.normalize(word).startsWith(query)));
     }
 
     // ---------- routing (routing.js) ----------
@@ -678,16 +679,27 @@
 
     function search() {
         if (!input.value.trim()) return suggest();
-        const found = findPlaces(input.value);
-        const shown = found.slice(0, 8);
+        const look = fuzzy => ({
+            places: findPlaces(input.value, fuzzy).slice(0, 8),
+            nearby: findNearby(input.value, fuzzy),
+            people: ProfScreen.find(input.value, fuzzy).slice(0, 3)
+        });
+        const nothing = found => !found.places.length && !found.nearby.length && !found.people.length;
+        // typos are only guessed at when the exact words find nothing
+        let found = look(false);
+        const close = nothing(found);
+        if (close) found = look(true);
         const rows = PLACE_GROUPS.flatMap(group => {
-            const members = shown.filter(id => groupOf(id) === group);
+            const members = found.places.filter(id => groupOf(id) === group);
             return members.length ? ['<li class="heading">' + group.title + "</li>"].concat(members.map(id => placeRow(id))) : [];
-        }).concat(findNearby(input.value).map(item =>
+        }).concat(found.nearby.map(item =>
                 '<li><a href="' + mapsURL(item.query) + '" ' + EXTERNAL + ">" + icon(item.icon) + item.name + " nearby" + icon("out") + "</a></li>"));
-        const people = ProfScreen.find(input.value).slice(0, 3)
+        const people = found.people
             .map(prof => '<li><a href="#profs/' + prof.id + '">' + icon("people") + escapeHTML(prof.name) + "</a></li>");
-        results.innerHTML = rows.concat(people).join("") || '<li class="none">Nothing found. Try a room such as B212.</li>';
+        const lines = rows.concat(people);
+        results.innerHTML = lines.length
+            ? (close ? '<li class="heading">Close matches</li>' : "") + lines.join("")
+            : '<li class="none">Nothing found. Try a room such as B212, or a word such as food, toilet or parking.</li>';
         results.hidden = false;
     }
 

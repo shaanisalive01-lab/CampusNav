@@ -54,9 +54,8 @@
         const events = getAllEvents();
         const { eventHTML } = window.ListScreens(ctx.icon);
         const paint = () => {
-            const query = typed.trim().toLowerCase();
-            list.innerHTML = events.filter(e => (chosen === "all" || e.category === chosen) &&
-                (!query || (e.name + " " + e.place + " " + e.day).toLowerCase().includes(query)))
+            const inCategory = events.filter(e => chosen === "all" || e.category === chosen);
+            list.innerHTML = CampusSearch.filter(typed, inCategory, e => [e.name, e.place, e.day])
                 .map(eventHTML).join("") || '<li class="empty">No event matches</li>';
         };
         search.value = typed;

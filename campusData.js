@@ -9,7 +9,11 @@ const campusLocations = {
   "short": "Main Gate",
   "icon": "gate",
   "aliases": [],
-  "words": [],
+  "words": [
+   "entrance",
+   "exit",
+   "security"
+  ],
   "about": "Campus entrance",
   "sample": false
  },
@@ -21,7 +25,9 @@ const campusLocations = {
   "short": "Block A",
   "icon": "building",
   "aliases": [],
-  "words": [],
+  "words": [
+   "main block"
+  ],
   "about": "Main academic block and classrooms",
   "sample": false
  },
@@ -48,7 +54,8 @@ const campusLocations = {
    "Physics Lab"
   ],
   "words": [
-   "lab"
+   "lab",
+   "physics"
   ],
   "about": "Physics Lab, Block A",
   "sample": false
@@ -86,7 +93,10 @@ const campusLocations = {
   "icon": "book",
   "aliases": [],
   "words": [
-   "books"
+   "books",
+   "study",
+   "reading",
+   "quiet"
   ],
   "about": "Quiet study space, books and academic resources",
   "sample": false
@@ -102,7 +112,12 @@ const campusLocations = {
   "words": [
    "food",
    "canteen",
-   "coffee"
+   "coffee",
+   "tea",
+   "snacks",
+   "lunch",
+   "eat",
+   "mess"
   ],
   "about": "Food, breaks and a place to meet friends",
   "sample": false
@@ -156,7 +171,12 @@ const campusLocations = {
   "short": "Boys Hostel",
   "icon": "bed",
   "aliases": [],
-  "words": [],
+  "words": [
+   "dorm",
+   "dormitory",
+   "residence",
+   "stay"
+  ],
   "about": "",
   "sample": true
  },
@@ -168,7 +188,13 @@ const campusLocations = {
   "short": "Girls Hostel",
   "icon": "bed",
   "aliases": [],
-  "words": [],
+  "words": [
+   "dorm",
+   "dormitory",
+   "residence",
+   "stay",
+   "ladies"
+  ],
   "about": "",
   "sample": true
  },
@@ -180,7 +206,10 @@ const campusLocations = {
   "short": "Ground",
   "icon": "ball",
   "aliases": [],
-  "words": [],
+  "words": [
+   "playground",
+   "field"
+  ],
   "about": "",
   "sample": true
  },
@@ -192,7 +221,10 @@ const campusLocations = {
   "short": "Sports Room",
   "icon": "ball",
   "aliases": [],
-  "words": [],
+  "words": [
+   "games",
+   "equipment"
+  ],
   "about": "",
   "sample": true
  },
@@ -206,7 +238,9 @@ const campusLocations = {
   "aliases": [],
   "words": [
    "bike",
-   "scooter"
+   "scooter",
+   "motorcycle",
+   "two wheeler"
   ],
   "about": "",
   "sample": true
@@ -220,150 +254,221 @@ const campusLocations = {
   "icon": "parking",
   "aliases": [],
   "words": [
-   "car"
+   "car",
+   "four wheeler"
   ],
   "about": "",
+  "sample": true
+ },
+ "restrooms-block-a": {
+  "id": "restrooms-block-a",
+  "name": "Restrooms (Block A)",
+  "category": "facility",
+  "floor": 0,
+  "short": "Restrooms",
+  "icon": "pin",
+  "aliases": [],
+  "words": [
+   "toilet",
+   "washroom",
+   "bathroom",
+   "lavatory",
+   "loo"
+  ],
+  "about": "Block A, ground floor",
+  "sample": true
+ },
+ "atm": {
+  "id": "atm",
+  "name": "ATM",
+  "category": "facility",
+  "floor": 0,
+  "short": "ATM",
+  "icon": "pin",
+  "aliases": [],
+  "words": [
+   "bank",
+   "cash",
+   "money",
+   "withdraw"
+  ],
+  "about": "Cash machine",
+  "sample": true
+ },
+ "admin-office": {
+  "id": "admin-office",
+  "name": "Admin Office",
+  "category": "facility",
+  "floor": 0,
+  "short": "Admin",
+  "icon": "building",
+  "aliases": [],
+  "words": [
+   "office",
+   "principal",
+   "administration",
+   "fees",
+   "accounts",
+   "registrar"
+  ],
+  "about": "Administration",
   "sample": true
  }
 };
 const campusGraph = {
  "main-gate": {
-  "p18": 55,
+  "p21": 25,
   "parking-two-wheeler": 116.1,
   "parking-car": 116.1
  },
- "p18": {
-  "main-gate": 55,
-  "block-a": 55,
-  "p19": 75,
-  "p20": 75
- },
- "block-a": {
-  "p18": 55,
-  "stairs-a": 30,
-  "p21": 35,
-  "p22": 35
- },
- "p19": {
-  "p18": 75,
-  "p29": 70,
-  "p35": 120.4
- },
- "p20": {
-  "p18": 75,
-  "science-block": 110,
-  "p31": 70
- },
- "stairs-a": {
-  "block-a": 30,
-  "p23": 15
- },
  "p21": {
-  "block-a": 35,
-  "a105": 35
+  "main-gate": 25,
+  "p22": 30,
+  "atm": 34.7,
+  "admin-office": 34.7
  },
  "p22": {
-  "block-a": 35
+  "p21": 30,
+  "block-a": 55,
+  "p23": 75,
+  "p24": 75
  },
- "a105": {
-  "p21": 35
- },
- "p23": {
-  "stairs-a": 15,
-  "p24": 25
- },
- "p24": {
-  "p23": 25,
+ "block-a": {
+  "p22": 55,
+  "stairs-a": 30,
   "p25": 35,
   "p26": 35
  },
+ "p23": {
+  "p22": 75,
+  "p33": 70,
+  "p39": 120.4
+ },
+ "p24": {
+  "p22": 75,
+  "science-block": 110,
+  "p35": 70
+ },
+ "stairs-a": {
+  "block-a": 30,
+  "p27": 15
+ },
  "p25": {
-  "p24": 35,
-  "a201": 30
+  "block-a": 35,
+  "restrooms-block-a": 17.8
  },
  "p26": {
-  "p24": 35,
+  "block-a": 35
+ },
+ "restrooms-block-a": {
+  "p25": 17.8,
+  "a105": 17.2
+ },
+ "a105": {
+  "restrooms-block-a": 17.2
+ },
+ "p27": {
+  "stairs-a": 15,
+  "p28": 25
+ },
+ "p28": {
+  "p27": 25,
+  "p29": 35,
+  "p30": 35
+ },
+ "p29": {
+  "p28": 35,
+  "a201": 30
+ },
+ "p30": {
+  "p28": 35,
   "a204": 30
  },
  "a201": {
-  "p25": 30
+  "p29": 30
  },
  "a204": {
-  "p26": 30
+  "p30": 30
  },
  "science-block": {
-  "p20": 110,
+  "p24": 110,
   "science-ground": 30,
-  "p27": 30
+  "p31": 30
  },
  "science-ground": {
   "science-block": 30
  },
- "p27": {
+ "p31": {
   "science-block": 30,
-  "p28": 15
+  "p32": 15
  },
- "p28": {
-  "p27": 15,
+ "p32": {
+  "p31": 15,
   "science-first": 35
  },
  "science-first": {
-  "p28": 35
+  "p32": 35
  },
- "p29": {
-  "p19": 70,
-  "p30": 60
+ "p33": {
+  "p23": 70,
+  "p34": 60
  },
- "p30": {
-  "p29": 60,
+ "p34": {
+  "p33": 60,
   "library": 25
  },
  "library": {
-  "p30": 25,
-  "p33": 81.3
+  "p34": 25,
+  "p37": 81.3
  },
- "p31": {
-  "p20": 70,
-  "p32": 60
+ "p35": {
+  "p24": 70,
+  "p36": 60
  },
- "p32": {
-  "p31": 60,
+ "p36": {
+  "p35": 60,
   "cafeteria": 25
  },
  "cafeteria": {
-  "p32": 25,
-  "p34": 87.3
+  "p36": 25,
+  "p38": 87.3
  },
- "p33": {
+ "p37": {
   "library": 81.3,
   "boys-hostel": 77.5
  },
  "boys-hostel": {
-  "p33": 77.5
+  "p37": 77.5
  },
- "p34": {
+ "p38": {
   "cafeteria": 87.3,
   "girls-hostel": 71.2
  },
  "girls-hostel": {
-  "p34": 71.2
+  "p38": 71.2
  },
- "p35": {
-  "p19": 120.4,
+ "p39": {
+  "p23": 120.4,
   "college-ground": 91.7,
   "sports-room": 90
  },
  "college-ground": {
-  "p35": 91.7
+  "p39": 91.7
  },
  "sports-room": {
-  "p35": 90
+  "p39": 90
  },
  "parking-two-wheeler": {
   "main-gate": 116.1
  },
  "parking-car": {
   "main-gate": 116.1
+ },
+ "atm": {
+  "p21": 34.7
+ },
+ "admin-office": {
+  "p21": 34.7
  }
 };
 const mapCoordinates = {
@@ -452,92 +557,112 @@ const mapCoordinates = {
   "y": 588,
   "level": 0
  },
- "p18": {
+ "restrooms-block-a": {
+  "x": 422,
+  "y": 273,
+  "level": 0
+ },
+ "atm": {
+  "x": 587,
+  "y": 408,
+  "level": 0
+ },
+ "admin-office": {
+  "x": 483,
+  "y": 408,
+  "level": 0
+ },
+ "p21": {
+  "x": 535,
+  "y": 408,
+  "level": 0
+ },
+ "p22": {
   "x": 535,
   "y": 363,
   "level": 0
  },
- "p19": {
+ "p23": {
   "x": 360,
   "y": 363,
   "level": 0
  },
- "p20": {
+ "p24": {
   "x": 710,
   "y": 363,
   "level": 0
  },
- "p21": {
+ "p25": {
   "x": 450,
   "y": 273,
   "level": 0
  },
- "p22": {
+ "p26": {
   "x": 620,
   "y": 273,
   "level": 0
  },
- "p23": {
+ "p27": {
   "x": 535,
   "y": 123,
   "level": 1
  },
- "p24": {
+ "p28": {
   "x": 535,
   "y": 78,
   "level": 1
  },
- "p25": {
+ "p29": {
   "x": 475,
   "y": 78,
   "level": 1
  },
- "p26": {
+ "p30": {
   "x": 595,
   "y": 78,
   "level": 1
  },
- "p27": {
+ "p31": {
   "x": 850,
   "y": 475.5,
   "level": 0
  },
- "p28": {
+ "p32": {
   "x": 850,
   "y": 408,
   "level": 1
  },
- "p29": {
+ "p33": {
   "x": 285,
   "y": 258,
   "level": 0
  },
- "p30": {
+ "p34": {
   "x": 265,
   "y": 183,
   "level": 0
  },
- "p31": {
+ "p35": {
   "x": 785,
   "y": 258,
   "level": 0
  },
- "p32": {
+ "p36": {
   "x": 805,
   "y": 183,
   "level": 0
  },
- "p33": {
+ "p37": {
   "x": 155,
   "y": 70.5,
   "level": 0
  },
- "p34": {
+ "p38": {
   "x": 925,
   "y": 70.5,
   "level": 0
  },
- "p35": {
+ "p39": {
   "x": 225,
   "y": 483,
   "level": 0
@@ -546,11 +671,11 @@ const mapCoordinates = {
 const campusStairEdges = [
  [
   "stairs-a",
-  "p23"
+  "p27"
  ],
  [
-  "p27",
-  "p28"
+  "p31",
+  "p32"
  ]
 ];
 const campusIndoorEdges = [
@@ -560,19 +685,23 @@ const campusIndoorEdges = [
  ],
  [
   "block-a",
-  "p21"
+  "p25"
  ],
  [
   "block-a",
-  "p22"
+  "p26"
  ],
  [
-  "p21",
+  "p25",
+  "restrooms-block-a"
+ ],
+ [
+  "restrooms-block-a",
   "a105"
  ],
  [
   "stairs-a",
-  "p23"
+  "p27"
  ],
  [
   "science-block",
@@ -580,11 +709,11 @@ const campusIndoorEdges = [
  ],
  [
   "science-block",
-  "p27"
+  "p31"
  ],
  [
-  "p27",
-  "p28"
+  "p31",
+  "p32"
  ]
 ];
 const campusShapes = [

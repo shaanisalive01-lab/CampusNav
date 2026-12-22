@@ -52,9 +52,8 @@
         };
 
         function paint() {
-            const query = typed.trim().toLowerCase();
-            const visible = GROUPS.filter(g => (chosen === "all" || g.category === chosen) &&
-                (!query || (g.name + " " + g.about + " " + ctx.shortName(g.location)).toLowerCase().includes(query)));
+            const inCategory = GROUPS.filter(g => chosen === "all" || g.category === chosen);
+            const visible = CampusSearch.filter(typed, inCategory, g => [g.name, ctx.shortName(g.location), g.about]);
             const section = (title, items) => (items.length
                 ? '<div class="section-head spaced"><h2>' + title + '</h2></div><ul class="clubs">' + items.map(card).join("") + "</ul>" : "");
             list.innerHTML = section("Your groups", visible.filter(g => joined.includes(g.id))) +

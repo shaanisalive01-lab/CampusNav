@@ -10,7 +10,7 @@ A phone-first campus app for SMVIT students: your next class, the way to it, you
 
 - **Sample sign-in:** a first visit to Home offers a sample student or **Continue as guest**. The sample details cannot be edited, nothing is checked or sent, and both choices see the same app. Shared links skip this page. Reach it again from Campus info.
 - **Home:** your next class with a countdown and when to leave, the rest of today, campus shortcuts and the next event.
-- **Map and directions:** a tilted campus map you can drag and zoom. Step-by-step directions with the total distance, from the Main Gate or another listed place, with a **No stairs** option. Search and Campus info group places into academic, hostels, sports and parking.
+- **Map and directions:** a tilted campus map you can drag and zoom. Step-by-step directions with the total distance, from the Main Gate or another listed place, with a **No stairs** option. Search takes words in any order, offers close matches for typos when nothing matches exactly, and finds places by everyday words such as toilet, canteen or bank. Results and Campus info group places into academic, hostels, sports, parking and other facilities.
 - **Timetable scanner:** take or choose a photo of your timetable. It is read in your browser and is not uploaded. Check every class before saving, because photo reading makes mistakes.
 - **My day:** your week, free periods and directions to each mapped room.
 - **Professors:** room, email and clubs, with search (sample entries for now).
@@ -22,7 +22,7 @@ A phone-first campus app for SMVIT students: your next class, the way to it, you
 
 ## What is sample data
 
-Made-up information carries a dashed **Sample** label in the app: the starting timetable, built-in events, professors, groups and member counts, notices, and the **Science Block, hostels, college ground, sports room and parking**, whose positions, paths and distances are made up.
+Made-up information carries a dashed **Sample** label in the app: the starting timetable, built-in events, professors, groups and member counts, notices, and the **Science Block, hostels, college ground, sports room, parking, restrooms, ATM and admin office**, whose positions, paths and distances are made up.
 
 The other campus places, routes and walking distances carry no label, but **they have not been verified on campus**.
 
@@ -48,10 +48,10 @@ To preview another time of the week, add `?now=Mon@09:48` before the `#`, for ex
 
 ## Tests
 
-The timetable reader, the campus converter and the sample sign-in rules have automated tests (needs Node.js):
+The timetable reader, the campus converter, the sample sign-in rules and search have automated tests (needs Node.js):
 
 ```bash
-node --test app/parser.test.js app/parser.stacked.test.js app/login.test.js tools/build-campus.test.js
+node --test app/parser.test.js app/parser.stacked.test.js app/login.test.js app/search.test.js tools/build-campus.test.js
 ```
 
 The screens have no automated tests yet.
@@ -68,6 +68,7 @@ The screens have no automated tests yet.
 | `timetableData.js` | Sample timetable and class rep changes |
 | `eventsData.js` | Sample weekly events and club events |
 | `app/professors.js` | Professor entries (samples) |
+| `app/search.js` | Search: any word order, close matches for typos |
 | `utils.js` | Shared checks and safe browser storage |
 | `redirect.js` and the other `.html` files | Keep old page addresses working |
 | `DESIGN.md`, `PRODUCT.md` | Design and product notes |
