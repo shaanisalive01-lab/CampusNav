@@ -6,6 +6,7 @@ The front end switched to this design on 26 November 2026. A local copy of the p
 - One page (`index.html`) with hash routes. Styles and screen scripts are in `app/`; campus data stays at the root.
 - Five tabs: Home, Map, My day, Profs, Events. Groups sits beside Events. Campus info is reached from Home. Class rep and Club admin are hidden behind `STAFF_TOOLS` in `app/app.js` until there is sign-in.
 - The map is drawn from `campusData.js`, generated from `campus/campus.geojson` by `tools/build-campus.js`. Building heights are illustrative, and the current sample drawing is not surveyed.
+- Offline: `sw.js` saves every local file named in `index.html`, so a release only needs its `?v=` numbers raised. The page is fetched from the network first (4 s limit), the versioned files from the saved copy first.
 - Search (`app/search.js`) matches every word typed, in any order. Typos are only guessed at when nothing matches exactly, and the results are headed "Close matches".
 - When pins would overlap, the less important one is hidden until the map is zoomed in.
 

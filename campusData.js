@@ -313,150 +313,224 @@ const campusLocations = {
   ],
   "about": "Administration",
   "sample": true
+ },
+ "block-c": {
+  "id": "block-c",
+  "name": "Block C",
+  "category": "academic",
+  "floor": 0,
+  "short": "Block C",
+  "icon": "building",
+  "aliases": [],
+  "words": [],
+  "about": "Entrance only",
+  "sample": true
+ },
+ "block-d": {
+  "id": "block-d",
+  "name": "Block D",
+  "category": "academic",
+  "floor": 0,
+  "short": "Block D",
+  "icon": "building",
+  "aliases": [],
+  "words": [],
+  "about": "Entrance only",
+  "sample": true
+ },
+ "block-e": {
+  "id": "block-e",
+  "name": "Block E",
+  "category": "academic",
+  "floor": 0,
+  "short": "Block E",
+  "icon": "building",
+  "aliases": [],
+  "words": [],
+  "about": "Entrance only",
+  "sample": true
+ },
+ "block-f": {
+  "id": "block-f",
+  "name": "Block F",
+  "category": "academic",
+  "floor": 0,
+  "short": "Block F",
+  "icon": "building",
+  "aliases": [],
+  "words": [],
+  "about": "Entrance only",
+  "sample": true
+ },
+ "block-g": {
+  "id": "block-g",
+  "name": "Block G",
+  "category": "academic",
+  "floor": 0,
+  "short": "Block G",
+  "icon": "building",
+  "aliases": [],
+  "words": [],
+  "about": "Entrance only",
+  "sample": true
+ },
+ "block-h": {
+  "id": "block-h",
+  "name": "Block H",
+  "category": "academic",
+  "floor": 0,
+  "short": "Block H",
+  "icon": "building",
+  "aliases": [],
+  "words": [],
+  "about": "Entrance only",
+  "sample": true
  }
 };
 const campusGraph = {
  "main-gate": {
-  "p21": 25,
+  "p27": 25,
   "parking-two-wheeler": 116.1,
   "parking-car": 116.1
  },
- "p21": {
+ "p27": {
   "main-gate": 25,
-  "p22": 30,
+  "p28": 30,
   "atm": 34.7,
   "admin-office": 34.7
  },
- "p22": {
-  "p21": 30,
+ "p28": {
+  "p27": 30,
   "block-a": 55,
-  "p23": 75,
-  "p24": 75
+  "p29": 75,
+  "p30": 75
  },
  "block-a": {
-  "p22": 55,
+  "p28": 55,
   "stairs-a": 30,
-  "p25": 35,
-  "p26": 35
+  "p31": 35,
+  "p32": 35
  },
- "p23": {
-  "p22": 75,
-  "p33": 70,
-  "p39": 120.4
+ "p29": {
+  "p28": 75,
+  "block-h": 70,
+  "p43": 120.4
  },
- "p24": {
-  "p22": 75,
+ "p30": {
+  "p28": 75,
   "science-block": 110,
-  "p35": 70
+  "block-g": 70
  },
  "stairs-a": {
   "block-a": 30,
-  "p27": 15
+  "p33": 15
  },
- "p25": {
+ "p31": {
   "block-a": 35,
   "restrooms-block-a": 17.8
  },
- "p26": {
+ "p32": {
   "block-a": 35
  },
  "restrooms-block-a": {
-  "p25": 17.8,
+  "p31": 17.8,
   "a105": 17.2
  },
  "a105": {
   "restrooms-block-a": 17.2
  },
- "p27": {
+ "p33": {
   "stairs-a": 15,
-  "p28": 25
+  "p34": 25
  },
- "p28": {
-  "p27": 25,
-  "p29": 35,
-  "p30": 35
+ "p34": {
+  "p33": 25,
+  "p35": 35,
+  "p36": 35
  },
- "p29": {
-  "p28": 35,
+ "p35": {
+  "p34": 35,
   "a201": 30
  },
- "p30": {
-  "p28": 35,
+ "p36": {
+  "p34": 35,
   "a204": 30
  },
  "a201": {
-  "p29": 30
+  "p35": 30
  },
  "a204": {
-  "p30": 30
+  "p36": 30
  },
  "science-block": {
-  "p24": 110,
+  "p30": 110,
   "science-ground": 30,
-  "p31": 30
+  "p37": 30
  },
  "science-ground": {
   "science-block": 30
  },
- "p31": {
+ "p37": {
   "science-block": 30,
-  "p32": 15
+  "p38": 15
  },
- "p32": {
-  "p31": 15,
+ "p38": {
+  "p37": 15,
   "science-first": 35
  },
  "science-first": {
-  "p32": 35
+  "p38": 35
  },
- "p33": {
-  "p23": 70,
-  "p34": 60
+ "block-h": {
+  "p29": 70,
+  "p39": 60
  },
- "p34": {
-  "p33": 60,
+ "p39": {
+  "block-h": 60,
   "library": 25
  },
  "library": {
-  "p34": 25,
-  "p37": 81.3
+  "p39": 25,
+  "p41": 81.3,
+  "p44": 100
  },
- "p35": {
-  "p24": 70,
-  "p36": 60
+ "block-g": {
+  "p30": 70,
+  "p40": 60
  },
- "p36": {
-  "p35": 60,
+ "p40": {
+  "block-g": 60,
   "cafeteria": 25
  },
  "cafeteria": {
-  "p36": 25,
-  "p38": 87.3
+  "p40": 25,
+  "p42": 87.3,
+  "p45": 100
  },
- "p37": {
+ "p41": {
   "library": 81.3,
   "boys-hostel": 77.5
  },
  "boys-hostel": {
-  "p37": 77.5
+  "p41": 77.5
  },
- "p38": {
+ "p42": {
   "cafeteria": 87.3,
   "girls-hostel": 71.2
  },
  "girls-hostel": {
-  "p38": 71.2
+  "p42": 71.2
  },
- "p39": {
-  "p23": 120.4,
+ "p43": {
+  "p29": 120.4,
   "college-ground": 91.7,
   "sports-room": 90
  },
  "college-ground": {
-  "p39": 91.7
+  "p43": 91.7
  },
  "sports-room": {
-  "p39": 90
+  "p43": 90
  },
  "parking-two-wheeler": {
   "main-gate": 116.1
@@ -465,217 +539,271 @@ const campusGraph = {
   "main-gate": 116.1
  },
  "atm": {
-  "p21": 34.7
+  "p27": 34.7
  },
  "admin-office": {
-  "p21": 34.7
+  "p27": 34.7
+ },
+ "p44": {
+  "library": 100,
+  "block-c": 80
+ },
+ "block-c": {
+  "p44": 80,
+  "block-d": 60
+ },
+ "block-d": {
+  "block-c": 60,
+  "block-e": 86.7
+ },
+ "block-e": {
+  "block-d": 86.7,
+  "block-f": 60
+ },
+ "block-f": {
+  "block-e": 60,
+  "p45": 73.3
+ },
+ "p45": {
+  "block-f": 73.3,
+  "cafeteria": 100
  }
 };
 const mapCoordinates = {
  "main-gate": {
   "x": 535,
-  "y": 445.5,
+  "y": 559.5,
   "level": 0
  },
  "block-a": {
   "x": 535,
-  "y": 273,
+  "y": 387,
   "level": 0
  },
  "stairs-a": {
   "x": 535,
-  "y": 198,
+  "y": 312,
   "level": 0
  },
  "a105": {
   "x": 395,
-  "y": 273,
+  "y": 387,
   "level": 0
  },
  "a201": {
   "x": 475,
-  "y": 138,
+  "y": 252,
   "level": 1
  },
  "a204": {
   "x": 595,
-  "y": 138,
+  "y": 252,
   "level": 1
  },
  "library": {
   "x": 265,
-  "y": 123,
+  "y": 237,
   "level": 0
  },
  "cafeteria": {
   "x": 805,
-  "y": 123,
+  "y": 237,
   "level": 0
  },
  "science-block": {
   "x": 790,
-  "y": 475.5,
+  "y": 589.5,
   "level": 0
  },
  "science-ground": {
   "x": 730,
-  "y": 475.5,
+  "y": 589.5,
   "level": 0
  },
  "science-first": {
   "x": 785,
-  "y": 408,
+  "y": 522,
   "level": 1
  },
  "boys-hostel": {
   "x": 45,
-  "y": 33,
+  "y": 147,
   "level": 0
  },
  "girls-hostel": {
   "x": 1025,
-  "y": 33,
+  "y": 147,
   "level": 0
  },
  "college-ground": {
   "x": 95,
-  "y": 528,
+  "y": 642,
   "level": 0
  },
  "sports-room": {
   "x": 225,
-  "y": 618,
+  "y": 732,
   "level": 0
  },
  "parking-two-wheeler": {
   "x": 435,
-  "y": 588,
+  "y": 702,
   "level": 0
  },
  "parking-car": {
   "x": 635,
-  "y": 588,
+  "y": 702,
   "level": 0
  },
  "restrooms-block-a": {
   "x": 422,
-  "y": 273,
+  "y": 387,
   "level": 0
  },
  "atm": {
   "x": 587,
-  "y": 408,
+  "y": 522,
   "level": 0
  },
  "admin-office": {
   "x": 483,
-  "y": 408,
+  "y": 522,
   "level": 0
  },
- "p21": {
-  "x": 535,
-  "y": 408,
+ "block-c": {
+  "x": 385,
+  "y": 87,
   "level": 0
  },
- "p22": {
-  "x": 535,
-  "y": 363,
+ "block-d": {
+  "x": 475,
+  "y": 87,
   "level": 0
  },
- "p23": {
-  "x": 360,
-  "y": 363,
+ "block-e": {
+  "x": 605,
+  "y": 87,
   "level": 0
  },
- "p24": {
-  "x": 710,
-  "y": 363,
+ "block-f": {
+  "x": 695,
+  "y": 87,
   "level": 0
  },
- "p25": {
-  "x": 450,
-  "y": 273,
+ "block-g": {
+  "x": 785,
+  "y": 372,
   "level": 0
  },
- "p26": {
-  "x": 620,
-  "y": 273,
+ "block-h": {
+  "x": 285,
+  "y": 372,
   "level": 0
  },
  "p27": {
   "x": 535,
-  "y": 123,
-  "level": 1
+  "y": 522,
+  "level": 0
  },
  "p28": {
   "x": 535,
-  "y": 78,
-  "level": 1
+  "y": 477,
+  "level": 0
  },
  "p29": {
-  "x": 475,
-  "y": 78,
-  "level": 1
+  "x": 360,
+  "y": 477,
+  "level": 0
  },
  "p30": {
-  "x": 595,
-  "y": 78,
-  "level": 1
+  "x": 710,
+  "y": 477,
+  "level": 0
  },
  "p31": {
-  "x": 850,
-  "y": 475.5,
+  "x": 450,
+  "y": 387,
   "level": 0
  },
  "p32": {
-  "x": 850,
-  "y": 408,
-  "level": 1
+  "x": 620,
+  "y": 387,
+  "level": 0
  },
  "p33": {
-  "x": 285,
-  "y": 258,
-  "level": 0
+  "x": 535,
+  "y": 237,
+  "level": 1
  },
  "p34": {
-  "x": 265,
-  "y": 183,
-  "level": 0
+  "x": 535,
+  "y": 192,
+  "level": 1
  },
  "p35": {
-  "x": 785,
-  "y": 258,
-  "level": 0
+  "x": 475,
+  "y": 192,
+  "level": 1
  },
  "p36": {
-  "x": 805,
-  "y": 183,
-  "level": 0
+  "x": 595,
+  "y": 192,
+  "level": 1
  },
  "p37": {
-  "x": 155,
-  "y": 70.5,
+  "x": 850,
+  "y": 589.5,
   "level": 0
  },
  "p38": {
-  "x": 925,
-  "y": 70.5,
-  "level": 0
+  "x": 850,
+  "y": 522,
+  "level": 1
  },
  "p39": {
+  "x": 265,
+  "y": 297,
+  "level": 0
+ },
+ "p40": {
+  "x": 805,
+  "y": 297,
+  "level": 0
+ },
+ "p41": {
+  "x": 155,
+  "y": 184.5,
+  "level": 0
+ },
+ "p42": {
+  "x": 925,
+  "y": 184.5,
+  "level": 0
+ },
+ "p43": {
   "x": 225,
-  "y": 483,
+  "y": 597,
+  "level": 0
+ },
+ "p44": {
+  "x": 265,
+  "y": 87,
+  "level": 0
+ },
+ "p45": {
+  "x": 805,
+  "y": 87,
   "level": 0
  }
 };
 const campusStairEdges = [
  [
   "stairs-a",
-  "p27"
+  "p33"
  ],
  [
-  "p31",
-  "p32"
+  "p37",
+  "p38"
  ]
 ];
 const campusIndoorEdges = [
@@ -685,14 +813,14 @@ const campusIndoorEdges = [
  ],
  [
   "block-a",
-  "p25"
+  "p31"
  ],
  [
   "block-a",
-  "p26"
+  "p32"
  ],
  [
-  "p25",
+  "p31",
   "restrooms-block-a"
  ],
  [
@@ -701,7 +829,7 @@ const campusIndoorEdges = [
  ],
  [
   "stairs-a",
-  "p27"
+  "p33"
  ],
  [
   "science-block",
@@ -709,11 +837,11 @@ const campusIndoorEdges = [
  ],
  [
   "science-block",
-  "p31"
+  "p37"
  ],
  [
-  "p31",
-  "p32"
+  "p37",
+  "p38"
  ]
 ];
 const campusShapes = [
@@ -723,19 +851,19 @@ const campusShapes = [
   "points": [
    {
     "x": 219,
-    "y": 69
+    "y": 183
    },
    {
     "x": 311,
-    "y": 69
+    "y": 183
    },
    {
     "x": 311,
-    "y": 147
+    "y": 261
    },
    {
     "x": 219,
-    "y": 147
+    "y": 261
    }
   ]
  },
@@ -745,19 +873,19 @@ const campusShapes = [
   "points": [
    {
     "x": 759,
-    "y": 69
+    "y": 183
    },
    {
     "x": 851,
-    "y": 69
+    "y": 183
    },
    {
     "x": 851,
-    "y": 147
+    "y": 261
    },
    {
     "x": 759,
-    "y": 147
+    "y": 261
    }
   ]
  },
@@ -767,19 +895,19 @@ const campusShapes = [
   "points": [
    {
     "x": 361,
-    "y": 234
+    "y": 348
    },
    {
     "x": 709,
-    "y": 234
+    "y": 348
    },
    {
     "x": 709,
-    "y": 312
+    "y": 426
    },
    {
     "x": 361,
-    "y": 312
+    "y": 426
    }
   ]
  },
@@ -789,19 +917,19 @@ const campusShapes = [
   "points": [
    {
     "x": 379,
-    "y": 241.5
+    "y": 355.5
    },
    {
     "x": 409,
-    "y": 241.5
+    "y": 355.5
    },
    {
     "x": 409,
-    "y": 261
+    "y": 375
    },
    {
     "x": 379,
-    "y": 261
+    "y": 375
    }
   ]
  },
@@ -811,19 +939,19 @@ const campusShapes = [
   "points": [
    {
     "x": 435,
-    "y": 51
-   },
-   {
-    "x": 635,
-    "y": 51
+    "y": 165
    },
    {
     "x": 635,
     "y": 165
+   },
+   {
+    "x": 635,
+    "y": 279
    },
    {
     "x": 435,
-    "y": 165
+    "y": 279
    }
   ]
  },
@@ -833,19 +961,19 @@ const campusShapes = [
   "points": [
    {
     "x": 453,
-    "y": 141
+    "y": 255
    },
    {
     "x": 493,
-    "y": 141
+    "y": 255
    },
    {
     "x": 493,
-    "y": 159
+    "y": 273
    },
    {
     "x": 453,
-    "y": 159
+    "y": 273
    }
   ]
  },
@@ -855,19 +983,19 @@ const campusShapes = [
   "points": [
    {
     "x": 577,
-    "y": 141
+    "y": 255
    },
    {
     "x": 617,
-    "y": 141
+    "y": 255
    },
    {
     "x": 617,
-    "y": 159
+    "y": 273
    },
    {
     "x": 577,
-    "y": 159
+    "y": 273
    }
   ]
  },
@@ -877,19 +1005,19 @@ const campusShapes = [
   "points": [
    {
     "x": 705,
-    "y": 447
+    "y": 561
    },
    {
     "x": 880,
-    "y": 447
+    "y": 561
    },
    {
     "x": 880,
-    "y": 504
+    "y": 618
    },
    {
     "x": 705,
-    "y": 504
+    "y": 618
    }
   ]
  },
@@ -899,19 +1027,19 @@ const campusShapes = [
   "points": [
    {
     "x": 763,
-    "y": 375
+    "y": 489
    },
    {
     "x": 875,
-    "y": 375
+    "y": 489
    },
    {
     "x": 875,
-    "y": 435
+    "y": 549
    },
    {
     "x": 763,
-    "y": 435
+    "y": 549
    }
   ]
  },
@@ -921,19 +1049,19 @@ const campusShapes = [
   "points": [
    {
     "x": 0,
-    "y": 0
+    "y": 114
    },
    {
     "x": 70,
-    "y": 0
+    "y": 114
    },
    {
     "x": 70,
-    "y": 45
+    "y": 159
    },
    {
     "x": 0,
-    "y": 45
+    "y": 159
    }
   ]
  },
@@ -943,19 +1071,151 @@ const campusShapes = [
   "points": [
    {
     "x": 1015,
-    "y": 0
+    "y": 114
    },
    {
     "x": 1085,
-    "y": 0
+    "y": 114
    },
    {
     "x": 1085,
-    "y": 45
+    "y": 159
    },
    {
     "x": 1015,
-    "y": 45
+    "y": 159
+   }
+  ]
+ },
+ {
+  "kind": "building",
+  "height": 30,
+  "points": [
+   {
+    "x": 360,
+    "y": 0
+   },
+   {
+    "x": 420,
+    "y": 0
+   },
+   {
+    "x": 420,
+    "y": 60
+   },
+   {
+    "x": 360,
+    "y": 60
+   }
+  ]
+ },
+ {
+  "kind": "building",
+  "height": 34,
+  "points": [
+   {
+    "x": 445,
+    "y": 0
+   },
+   {
+    "x": 505,
+    "y": 0
+   },
+   {
+    "x": 505,
+    "y": 60
+   },
+   {
+    "x": 445,
+    "y": 60
+   }
+  ]
+ },
+ {
+  "kind": "building",
+  "height": 26,
+  "points": [
+   {
+    "x": 575,
+    "y": 0
+   },
+   {
+    "x": 635,
+    "y": 0
+   },
+   {
+    "x": 635,
+    "y": 60
+   },
+   {
+    "x": 575,
+    "y": 60
+   }
+  ]
+ },
+ {
+  "kind": "building",
+  "height": 34,
+  "points": [
+   {
+    "x": 665,
+    "y": 0
+   },
+   {
+    "x": 725,
+    "y": 0
+   },
+   {
+    "x": 725,
+    "y": 60
+   },
+   {
+    "x": 665,
+    "y": 60
+   }
+  ]
+ },
+ {
+  "kind": "building",
+  "height": 30,
+  "points": [
+   {
+    "x": 825,
+    "y": 345
+   },
+   {
+    "x": 885,
+    "y": 345
+   },
+   {
+    "x": 885,
+    "y": 405
+   },
+   {
+    "x": 825,
+    "y": 405
+   }
+  ]
+ },
+ {
+  "kind": "building",
+  "height": 34,
+  "points": [
+   {
+    "x": 205,
+    "y": 349.5
+   },
+   {
+    "x": 255,
+    "y": 349.5
+   },
+   {
+    "x": 255,
+    "y": 409.5
+   },
+   {
+    "x": 205,
+    "y": 409.5
    }
   ]
  }
@@ -963,62 +1223,92 @@ const campusShapes = [
 const campusTrees = [
  {
   "x": 340,
-  "y": 81,
+  "y": 195,
   "size": 9
  },
  {
   "x": 371,
-  "y": 96,
+  "y": 210,
   "size": 7
  },
  {
   "x": 695,
-  "y": 81,
+  "y": 195,
   "size": 8
  },
  {
   "x": 730,
-  "y": 102,
+  "y": 216,
   "size": 10
  },
  {
   "x": 307,
-  "y": 405,
+  "y": 519,
   "size": 9
  },
  {
   "x": 340,
-  "y": 426,
+  "y": 540,
   "size": 7
  },
  {
   "x": 905,
-  "y": 408,
+  "y": 522,
   "size": 10
  },
  {
   "x": 910,
-  "y": 480,
+  "y": 594,
   "size": 7
  },
  {
   "x": 435,
-  "y": 432,
+  "y": 546,
   "size": 8
  },
  {
   "x": 640,
-  "y": 432,
+  "y": 546,
   "size": 9
  },
  {
   "x": 231,
-  "y": 228,
+  "y": 342,
   "size": 8
  },
  {
   "x": 843,
-  "y": 231,
+  "y": 345,
   "size": 9
+ },
+ {
+  "x": 335,
+  "y": 42,
+  "size": 8
+ },
+ {
+  "x": 435,
+  "y": 34.5,
+  "size": 7
+ },
+ {
+  "x": 555,
+  "y": 39,
+  "size": 9
+ },
+ {
+  "x": 655,
+  "y": 30,
+  "size": 8
+ },
+ {
+  "x": 745,
+  "y": 42,
+  "size": 9
+ },
+ {
+  "x": 885,
+  "y": 312,
+  "size": 8
  }
 ];

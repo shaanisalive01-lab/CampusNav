@@ -304,6 +304,11 @@
     const screenTools = () => ({
         staffTools: STAFF_TOOLS,
         session: LoginScreen.session(),
+        shareApp: () => report(CampusShare.share({
+            title: "CampusNav",
+            text: "CampusNav: your next class, the way to it, and what is on at campus.",
+            url: CampusShare.routeLink(location.href, "", "").split("#")[0]
+        })),
         sheet, icon, toast, clock: time => clock(time) + " " + meridiem(time), shortName, switcher, chips, pageHead,
         onChip: run => ListScreens.onChip(sheet, run),
         rooms: VENUE_IDS.map(id => ({ id, name: shortName(id) })),
@@ -387,6 +392,13 @@
         frame(destination ? [destination] : PLACE_IDS);
     }
 
+    // tells the person only what they need to know: a closed share sheet is not worth a message
+    async function report(sharing) {
+        const outcome = await sharing;
+        if (outcome === "copied") toast("Link copied");
+        else if (outcome === "failed") toast("Couldn't share. Copy the address from your browser instead.");
+    }
+
     function showDirections(destination) {
         const banner = $("#banner");
         banner.hidden = true;
@@ -447,12 +459,19 @@
             '<div class="progress-row"><div class="dots" aria-hidden="true">' +
             steps.map((_, i) => "<i" + (i <= stepIndex ? ' class="done"' : "") + "></i>").join("") + "</div>" +
             '<p class="left">' + (left === 1 ? "Last step" : left + " steps left") + "</p></div>" +
-            (stepIndex === 0 ? '<ul class="facts">' + fact("walk", route.metres + " m in total") + fact("day", "About " + route.minutes + " min") + "</ul>" : "") +
+            (stepIndex === 0 ? '<ul class="facts">' + fact("walk", route.metres + " m in total") + fact("day", "About " + route.minutes + " min") +
+                '<li class="share-item"><button type="button" class="share-chip" id="share">' + icon("share") + "Share</button></li></ul>" : "") +
             '<div class="controls"><a class="btn" id="end" href="' + escapeHTML(backTo) + '" aria-label="End directions" title="End directions">' + icon("close") + "</a>" +
             '<button class="btn" id="prev" aria-label="Previous step" title="Previous step"' + (stepIndex === 0 ? " disabled" : "") + ">" + icon("back") + "</button>" +
             '<button class="btn primary" id="next">' + (left === 1 ? "I'm here" : "Next") + icon("next") + "</button></div>";
         $("#next").addEventListener("click", () => move(1));
         $("#prev").addEventListener("click", () => move(-1));
+        if ($("#share")) $("#share").addEventListener("click", () => report(CampusShare.share({
+            title: "CampusNav directions",
+            text: CampusShare.routeText({ place: name, from: shortName(startAt), metres: route.metres, minutes: route.minutes,
+                sample: Boolean(isGuessed(destination) || isGuessed(startAt)) }),
+            url: CampusShare.routeLink(location.href, destination, startAt)
+        })));
         bindRouteOptions(destination);
         drawRoute(route, destination, step);
         frame(route.path.slice(step.from, step.to + 1), true);
@@ -823,6 +842,7 @@
 
     addEventListener("hashchange", render);
     render();
+    CampusOffline.start({ toast });
 
     // refresh the countdown on the home and map screens, and never while the user is typing or focused there
     function refresh() {

@@ -31,8 +31,11 @@
             group("Your entry", row("#login", "people",
                 ctx.session === "student" ? "Sample student" : ctx.session === "guest" ? "Guest" : "Not signed in",
                 "Open the sample sign-in page")) +
+            group("Share", '<li><button type="button" class="line" id="shareApp"><span class="tile">' + ctx.icon("share") +
+                "</span><span><strong>Share CampusNav</strong><small>Send the link to a friend</small></span>" + ctx.icon("next") + "</button></li>") +
             group('Notices <span class="sample-tag">Sample</span>', NOTICES.map(n => '<li><div class="line still"><span class="tile">' + ctx.icon("bell") + "</span><span><strong>" +
                 escapeHTML(n.name) + "</strong><small>" + escapeHTML(n.about) + "</small></span></div></li>").join(""));
+        ctx.sheet.querySelector("#shareApp").addEventListener("click", ctx.shareApp);
     }
 
     window.InfoScreen = { show };
