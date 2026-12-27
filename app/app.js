@@ -241,6 +241,9 @@
             '<a class="place" href="#go/' + id + '"><span class="tile">' + icon(look(id)) + "</span>" + name + "</a>"
         ).join("") + "</nav>";
 
+    const liveHTML = () => '<a class="next-row live-row" href="#live"><span><small>See which rooms are empty</small><b>' + escapeHTML(liveBlock.name) +
+        " live</b>" + sampleTags(["Sample rooms"]) + "</span><i>Open" + icon("next") + "</i></a>";
+
     // made-up information is always marked, so nobody takes it for the real thing
     const sampleTag = words => '<span class="sample-tag">' + words + "</span>";
     const sampleTags = tags => {
@@ -311,7 +314,7 @@
             text: "CampusNav: your next class, the way to it, and what is on at campus.",
             url: CampusShare.routeLink(location.href, "", "").split("#")[0]
         })),
-        sheet, icon, toast, clock: time => clock(time) + " " + meridiem(time), shortName, switcher, chips, pageHead,
+        sheet, icon, toast, now, clock: time => clock(time) + " " + meridiem(time), shortName, switcher, chips, pageHead,
         onChip: run => ListScreens.onChip(sheet, run),
         rooms: VENUE_IDS.map(id => ({ id, name: shortName(id) })),
         placeGroups: () => PLACE_GROUPS.map(group => ({
@@ -335,6 +338,7 @@
             "</p><h1>" + hello + "</h1></header>" +
             '<section class="hero-card" aria-label="Next class">' + heroHTML(state) + "</section>" +
             "<section>" + laterHTML(state.next && state.next.item) + "</section>" +
+            "<section>" + heading2("Right now") + liveHTML() + "</section>" +
             "<section>" + heading2("On campus", '<a href="#map">Map' + icon("next") + "</a>") + placesHTML() + "</section>" +
             "<section>" + heading2("Nearby", "<small>Google Maps" + icon("out") + "</small>") +
             '<nav class="places" aria-label="Nearby places on Google Maps">' + NEARBY.map(item =>
@@ -599,9 +603,9 @@
     let backTo = "#home";
     const scrolled = new Map();
     const TITLES = { home: "Home", map: "Map", day: "My day", profs: "Professors", events: "Events" };
-    const SCREEN_TITLES = { report: "Report a problem", login: "Sign in", groups: "Groups", info: "Campus info", cr: "Class rep", "club-admin": "Club admin", scan: "Scan" };
+    const SCREEN_TITLES = { report: "Report a problem", login: "Sign in", groups: "Groups", info: "Campus info", live: liveBlock.name + " live", cr: "Class rep", "club-admin": "Club admin", scan: "Scan" };
     // screens without a tab of their own light up the tab they belong to
-    const TAB_OF = { scan: "day", cr: "day", go: "map", groups: "events", "club-admin": "events", info: "home", report: "home" };
+    const TAB_OF = { scan: "day", cr: "day", go: "map", groups: "events", "club-admin": "events", info: "home", report: "home", live: "home" };
 
     function render() {
         const [name, argument, origin] = location.hash.slice(1).split("/");
@@ -629,7 +633,7 @@
         // the sign-in page stands alone, without the tabs or search
         app.classList.toggle("signin", name === "login");
         app.classList.toggle("full", tab !== "map");
-        app.classList.toggle("home", tab === "home" && !["info", "login", "report"].includes(name));
+        app.classList.toggle("home", tab === "home" && !["info", "login", "report", "live"].includes(name));
         if (tab !== "map") $("#recenter").hidden = true;
         else $("#recenter").hidden = !campus.moved();
         closeResults();
@@ -648,6 +652,9 @@
             let place = "";
             try { place = resolvePlace(decodeURIComponent(argument || "")); } catch (error) { /* a broken link: no place chosen */ }
             ReportScreen.show({ ...screenTools(), place, places: REPORT_PLACES });
+        } else if (name === "live") {
+            drawRoute(null, null);
+            LiveScreen.show(screenTools());
         } else if (name === "scan") {
             drawRoute(null, null);
             ScanScreen.show({
@@ -855,6 +862,7 @@
 
     // refresh the countdown on the home and map screens, and never while the user is typing or focused there
     function refresh() {
+        if (location.hash === "#live") { LiveScreen.refresh(); return; }
         if (sheet.contains(document.activeElement)) return;
         if (location.hash === "#map") showMap();
         else if (location.hash === "" || location.hash === "#home") showHome();

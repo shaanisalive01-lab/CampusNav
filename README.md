@@ -13,6 +13,7 @@ A phone-first campus app for SMVIT students: your next class, the way to it, you
 - **Report a problem (sample):** from the directions (**Report**), the "You're here" screen or Campus info. Choose a place and a kind of problem and describe it. It sends nothing and saves nothing: a real one needs a server and someone at the college to read the reports. Safety problems show 112 and a note that the college's committee details are not added yet.
 - **Sample sign-in:** a first visit to Home offers a sample student or **Continue as guest**. The sample details cannot be edited, nothing is checked or sent, and both choices see the same app. Shared links skip this page. Reach it again from Campus info.
 - **Home:** your next class with a countdown and when to leave, the rest of today, campus shortcuts and the next event.
+- **Live block (sample):** from Home, see Block C room by room, lit while a class or event is on. Find the nearest room with no class for at least 20 minutes, slide or play through the day, and try moving a class as a class rep would. The rooms and timetables are made up, moves are not saved, and "no class" does not mean unlocked. Directions go to the block; the way to the room is drawn on the live view.
 - **Map and directions:** a tilted campus map you can drag and zoom. Step-by-step directions with the total distance, from the Main Gate or another listed place, with a **No stairs** option. Search takes words in any order, offers close matches for typos when nothing matches exactly, and finds places by everyday words such as toilet, canteen or bank. Results and Campus info group places into academic, hostels, sports, parking and other facilities.
 - **Timetable scanner:** take or choose a photo of your timetable. It is read in your browser and is not uploaded. Check every class before saving, because photo reading makes mistakes.
 - **My day:** your week, free periods and directions to each mapped room.
@@ -52,10 +53,10 @@ To preview another time of the week, add `?now=Mon@09:48` before the `#`, for ex
 
 ## Tests
 
-The timetable reader, the campus converter, the sample sign-in and report rules and search have automated tests (needs Node.js):
+The timetable reader, the campus converter, the empty room finder, the sample sign-in and report rules and search have automated tests (needs Node.js):
 
 ```bash
-node --test app/parser.test.js app/parser.stacked.test.js app/login.test.js app/search.test.js app/share.test.js app/sw.test.js app/report.test.js tools/build-campus.test.js
+node --test app/parser.test.js app/parser.stacked.test.js app/login.test.js app/search.test.js app/share.test.js app/sw.test.js app/report.test.js app/live-rooms.test.js tools/build-campus.test.js
 ```
 
 The screens have no automated tests yet.
@@ -66,6 +67,7 @@ The screens have no automated tests yet.
 | --- | --- |
 | `index.html` | The app. Screens are hash routes such as `#map` or `#go/library` |
 | `app/` | Styles, screens, routing, map drawing and the timetable reader |
+| `liveData.js` | Sample rooms and timetables for the live block. A real block needs the timetable of every section that uses it |
 | `campus/campus.geojson` | The campus drawing: places, paths, buildings and trees |
 | `tools/build-campus.js` | Checks the drawing and makes `campusData.js` from it |
 | `campusData.js` | Generated map data. Do not edit it by hand |

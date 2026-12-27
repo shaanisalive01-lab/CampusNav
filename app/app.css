@@ -20,6 +20,8 @@
     --blue: #2457d6;
     --on-blue: #ffffff;
     --blue-soft: rgb(36 87 214 / 0.12);
+    --event: #a34a00;
+    --on-event: #ffffff;
     --lift: 0 2px 4px rgb(16 20 32 / 0.05), 0 14px 34px rgb(16 20 32 / 0.13);
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --font: "Lexend", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -47,6 +49,8 @@
         --blue: #8fadff;
         --on-blue: #0a1230;
         --blue-soft: rgb(143 173 255 / 0.17);
+        --event: #ffb270;
+        --on-event: #331700;
         --lift: 0 2px 4px rgb(0 0 0 / 0.3), 0 16px 38px rgb(0 0 0 / 0.5);
         color-scheme: dark;
     }
@@ -70,6 +74,8 @@
     --blue: #8fadff;
     --on-blue: #0a1230;
     --blue-soft: rgb(143 173 255 / 0.17);
+    --event: #ffb270;
+    --on-event: #331700;
     --lift: 0 2px 4px rgb(0 0 0 / 0.3), 0 16px 38px rgb(0 0 0 / 0.5);
     color-scheme: dark;
 }
@@ -544,3 +550,51 @@ a, button, label, summary { touch-action: manipulation; }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* ---------- live view of one block ---------- */
+
+.live { display: grid; gap: 12px; }
+.live .page-head, .live .btn.wide, .live .note, .live .chips, .live .sample-row { margin-top: 0; margin-bottom: 0; }
+.live-row .sample-row { margin-bottom: 4px; }
+.app.home .live-row { background: var(--panel); }
+.live-count { color: var(--ink-2); font-size: 0.9rem; }
+.live-count b { color: var(--ink); font-size: 1.7rem; letter-spacing: -0.02em; }
+.live-count b + b, .live-count b:last-of-type { margin-left: 14px; }
+.live-map { width: 100%; max-height: 640px; touch-action: manipulation; }
+#liveMap polygon { stroke: none; transition: fill 260ms var(--ease-out); }
+#liveMap text { stroke: none; fill: var(--ink); text-anchor: middle; pointer-events: none; font: 600 14px var(--font); }
+#liveMap .l-what { font-size: 10.5px; font-weight: 500; fill: var(--ink-2); }
+#liveMap .l-floor { text-anchor: end; font-size: 13px; fill: var(--ink-2); }
+#liveMap .l-front { fill: var(--front); }
+#liveMap .l-flank { fill: var(--flank); }
+#liveMap .l-roof { fill: var(--roof); }
+#liveMap .l-slab .l-roof { fill: var(--kerb); }
+.l-room { cursor: pointer; }
+#liveMap .busy polygon { fill: var(--blue); }
+#liveMap .event polygon { fill: var(--event); }
+#liveMap .busy .l-front, #liveMap .busy .l-flank, #liveMap .event .l-front, #liveMap .event .l-flank { fill-opacity: 0.72; }
+#liveMap .busy text { fill: var(--on-blue); }
+#liveMap .event text { fill: var(--on-event); }
+#liveMap .locked { opacity: 0.5; }
+#liveMap .picked .l-roof, #liveMap .l-room:focus-visible .l-roof { stroke: var(--ink); stroke-width: 3; }
+.l-room:focus-visible { outline: none; }
+#liveMap .l-way { fill: none; stroke: var(--ink); stroke-width: 4; stroke-dasharray: 1 8; pointer-events: none; }
+.live-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin: 0; padding: 0; list-style: none; color: var(--ink-2); font-size: 0.78rem; }
+.live-key li::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 7px; border-radius: 4px; background: var(--roof); box-shadow: inset 0 0 0 1.5px var(--ink-2); vertical-align: -1px; }
+.live-key .busy::before { background: var(--blue); box-shadow: none; }
+.live-key .event::before { background: var(--event); box-shadow: none; }
+.live-card { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px 14px; padding: 16px; background: var(--panel); border-radius: 24px; }
+.live-card .room { font-size: 2.2rem; font-weight: 700; line-height: 1.1; letter-spacing: -0.03em; }
+.live-card .subject { font-size: 1rem; font-weight: 600; }
+.live-card p:not(.room, .subject) { color: var(--ink-2); font-size: 0.85rem; }
+.live-card .go { gap: 14px; }
+.live-card .live-small { grid-column: 1 / -1; }
+.live-small { min-height: 44px; padding: 0 14px; background: var(--panel-2); border-radius: 14px; font-size: 0.82rem; font-weight: 600; }
+.live-small[hidden] { display: none; }
+.live-time { display: grid; gap: 12px; padding: 14px; background: var(--panel); border-radius: 24px; }
+.live-clock { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.live-clock b { flex: 1 0 auto; font-weight: 600; }
+.live-time input { width: 100%; height: 32px; margin: 0; accent-color: var(--blue); }
+.live-time .chips button { background: var(--panel-2); padding: 0 8px; min-height: 44px; }
+.live-time .chips button[aria-pressed="true"] { background: var(--blue); }
+@media (prefers-reduced-motion: reduce) { #liveMap polygon { transition: none; } }
